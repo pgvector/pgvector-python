@@ -1,6 +1,6 @@
 import asyncpg
 from getpass import getuser
-from pgvector import SparseVector
+from pgvector import Bit, SparseVector
 from pgvector.sqlalchemy import VECTOR, HALFVEC, BIT, SPARSEVEC, avg, sum
 import pytest
 from sqlalchemy import create_engine, event, insert, inspect, literal, select, text, MetaData, Table, Column, Index, Integer, ARRAY, Engine
@@ -298,10 +298,14 @@ class TestSqlalchemy:
 
     def test_bit(self, engine: Engine) -> None:
         with Session(engine) as session:
+            bit_val: Any = Bit('110')
             session.add(Item(id=1, binary_embedding='101'))
+            session.add(Item(id=2, binary_embedding=bit_val))
             session.commit()
             item = session.get_one(Item, 1)
             assert item.binary_embedding == '101'
+            item2 = session.get_one(Item, 2)
+            assert item2.binary_embedding == '110'
 
     def test_bit_hamming_distance(self, engine: Engine) -> None:
         create_items()
@@ -518,6 +522,22 @@ class TestSqlalchemy:
         sql = select(Item).order_by(Item.embedding.l2_distance([1, 2, 3])).compile(engine, compile_kwargs={'literal_binds': True})
         assert "embedding <-> '[1.0,2.0,3.0]'" in str(sql)
 
+        sql = select(Item).order_by(Item.binary_embedding.hamming_distance('101')).compile(engine, compile_kwargs={'literal_binds': True})
+        assert "binary_embedding <~> '101'" in str(sql)
+
+        sql = select(Item).order_by(Item.binary_embedding.hamming_distance(Bit('101'))).compile(engine, compile_kwargs={'literal_binds': True})
+        assert "binary_embedding <~> '101'" in str(sql)
+
+        if sqlalchemy_version >= 2.1:
+            sql = select(Item).order_by(Item.binary_embedding.hamming_distance(postgresql.BitString('101'))).compile(engine, compile_kwargs={'literal_binds': True})  # type: ignore
+            assert "binary_embedding <~> '101'" in str(sql)
+
+        sql = select(Item).order_by(Item.binary_embedding.hamming_distance(asyncpg.BitString('101'))).compile(engine, compile_kwargs={'literal_binds': True})  # type: ignore
+        assert "binary_embedding <~> '101'" in str(sql)
+
+        sql = select(Item).order_by(Item.binary_embedding.jaccard_distance('101')).compile(engine, compile_kwargs={'literal_binds': True})
+        assert "binary_embedding <%> '101'" in str(sql) or "binary_embedding <%%> '101'" in str(sql)
+
     def test_insert(self, engine: Engine) -> None:
         with Session(engine) as session:
             session.execute(insert(Item).values(embedding=[1, 2, 3]))
@@ -654,6 +674,11 @@ class TestSqlalchemyAsync:
                     session.add(Item(id=2, binary_embedding='101'))
                     item = await session.get_one(Item, 2)
                     assert item.binary_embedding == embedding
+
+                bit_val: Any = Bit('101')
+                session.add(Item(id=3, binary_embedding=bit_val))
+                item = await session.get_one(Item, 3)
+                assert item.binary_embedding == embedding
 
         await engine.dispose()
 

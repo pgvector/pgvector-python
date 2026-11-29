@@ -825,25 +825,35 @@ arr = vec.to_coo()
 
 ## History
 
-View the [changelog](https://github.com/pgvector/pgvector-python/blob/master/CHANGELOG.md)
+View the [changelog](CHANGELOG.md)
 
 ## Contributing
 
 Everyone is encouraged to help improve this project. Here are a few ways you can help:
 
-- [Report bugs](https://github.com/pgvector/pgvector-python/issues)
-- Fix bugs and [submit pull requests](https://github.com/pgvector/pgvector-python/pulls)
+- [Report bugs](https://github.com/shikhar-gangwar/pgvector-python/issues)
+- Fix bugs and [submit pull requests](https://github.com/shikhar-gangwar/pgvector-python/pulls)
 - Write, clarify, or fix documentation
 - Suggest or add new features
 
 To get started with development:
 
 ```sh
-git clone https://github.com/pgvector/pgvector-python.git
+git clone https://github.com/shikhar-gangwar/pgvector-python.git
 cd pgvector-python
-pip install --group dev
+pip install -e . --group dev --group numpy --group scipy
 createdb pgvector_python_test
 pytest
+```
+
+On Windows with Docker Desktop (`pgvector/pgvector:pg17`), start PostgreSQL and run the full test suite (`tests/conftest.py` automatically configures `SelectorEventLoop` on Windows for `psycopg` async tests):
+
+```powershell
+docker run -d --name pgvector-test -e POSTGRES_USER=bit -e POSTGRES_DB=pgvector_python_test -e POSTGRES_HOST_AUTH_METHOD=trust -p 5432:5432 pgvector/pgvector:pg17
+docker exec -it pgvector-test createdb -U bit pgvector_example
+$env:PGHOST = "localhost"
+$env:PGUSER = "bit"
+.\.venv\Scripts\python.exe -m pytest
 ```
 
 To run an example:
@@ -854,3 +864,19 @@ pip install --group dev
 createdb pgvector_example
 python3 example.py
 ```
+
+## Fork Attribution, Context, and Results
+
+This repository is an attributed fork of [pgvector/pgvector-python](https://github.com/pgvector/pgvector-python) by Andrew Kane, licensed under the MIT License ([LICENSE.txt](LICENSE.txt)). All original copyright notices, license conditions, and upstream attribution are preserved.
+
+For full technical context, implementation notes, and verified test/example outputs, see [CONTEXT_AND_RESULTS.md](CONTEXT_AND_RESULTS.md).
+
+### Specific Changes in this Repository
+- **SQLAlchemy `BIT` literal binds and object support (`pgvector/sqlalchemy/bit.py`)**:
+  - Implemented `literal_processor` for `BIT` in SQLAlchemy to support compiling queries with `compile_kwargs={'literal_binds': True}`. Previously, while `VECTOR`, `HALFVEC`, and `SPARSEVEC` implemented `literal_processor`, `BIT` inherited the default from `PGBit` (which returns `None`), causing `sqlalchemy.exc.CompileError: No literal value renderer is available for literal value "'101'" with datatype BIT`.
+  - Added shared normalization (`BIT._to_text`) in `BIT.process_bind_param` and `BIT.literal_processor` for `pgvector.Bit`, `postgresql.BitString` (SQLAlchemy >= 2.1), and `asyncpg.BitString` instances by converting them to plain bit string text, allowing `Bit` and dialect `BitString` objects to be passed cleanly across SQLAlchemy queries and literal-bind expressions.
+  - Added regression test assertions to `test_literal_binds`, `TestSqlalchemy.test_bit`, and `TestSqlalchemyAsync.test_bit` in `tests/test_sqlalchemy.py`.
+- **Context, Verification, and Documentation (`CONTEXT_AND_RESULTS.md`, `README.md`, `tests/conftest.py`)**:
+  - Added a Windows-only `pytest_asyncio_loop_factories` hook in `tests/conftest.py` so plain `pytest` uses `SelectorEventLoop` on Windows.
+  - Verified all **581 tests** pass against `pgvector/pgvector:pg17` (plus `mypy` and `pycodestyle` clean) and verified `examples/loading/example.py` loading 1,000,000 rows into PostgreSQL.
+
