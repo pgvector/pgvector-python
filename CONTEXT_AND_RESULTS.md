@@ -13,17 +13,16 @@ In `pgvector/sqlalchemy/bit.py`, `VECTOR`, `HALFVEC`, and `SPARSEVEC` implemente
 sqlalchemy.exc.CompileError: No literal value renderer is available for literal value "'101'" with datatype BIT
 ```
 
-Additionally, passing a `pgvector.Bit` instance directly into SQLAlchemy `BIT` bind/literal paths required explicit conversion to bit-string text.
+Additionally, passing `pgvector.Bit`, SQLAlchemy 2.1 `postgresql.BitString` (whose `str` validation fails inside `String.literal_processor`), or `asyncpg.BitString` into SQLAlchemy `BIT` bind/literal paths required explicit normalization to plain bit-string text.
 
 ### Code Changes (`pgvector/sqlalchemy/bit.py` & `tests/test_sqlalchemy.py`)
 - **`pgvector/sqlalchemy/bit.py`**:
-  - Added `_string = String()` and implemented `BIT.literal_processor(self, dialect: Dialect)` using `self._string._cached_literal_processor(dialect)` while converting `pgvector.Bit` instances via `.to_text()`.
-  - Updated `BIT.process_bind_param` so `pgvector.Bit` instances are converted via `.to_text()` before `asyncpg.BitString` conversion or return.
+  - Added shared helper `BIT._to_text` normalizing `pgvector.Bit`, `str` subclasses (such as SQLAlchemy 2.1's `postgresql.BitString`), and `asyncpg.BitString` to plain `str` bit text.
+  - Added `_string = String()` and implemented `BIT.literal_processor(self, dialect: Dialect)` using `self._string._cached_literal_processor(dialect)` over `self._to_text(value)`.
+  - Updated `BIT.process_bind_param` to normalize inputs via `self._to_text(value)` before `asyncpg.BitString` conversion or return.
 - **`tests/test_sqlalchemy.py`**:
-  - Added regression assertions inside `TestSqlalchemy.test_literal_binds` verifying `compile_kwargs={'literal_binds': True}` for:
-    - `Item.binary_embedding.hamming_distance('101')`
-    - `Item.binary_embedding.hamming_distance(Bit('101'))`
-    - `Item.binary_embedding.jaccard_distance('101')`
+  - Added regression assertions inside `TestSqlalchemy.test_literal_binds` verifying `compile_kwargs={'literal_binds': True}` for `'101'`, `Bit('101')`, `postgresql.BitString('101')`, `asyncpg.BitString('101')`, and `jaccard_distance('101')`.
+  - Expanded `TestSqlalchemy.test_bit` and `TestSqlalchemyAsync.test_bit` to verify persisting and reading back `Bit` instances across sync and async engines.
 
 ## Local Environment and Step-by-Step Execution (Windows + Docker)
 
@@ -59,14 +58,20 @@ Additionally, passing a `pgvector.Bit` instance directly into SQLAlchemy `BIT` b
    ```
 
 4. **Run the full 581-test suite on Windows**
-   On Windows, Python's default `asyncio.ProactorEventLoop` is rejected by `psycopg` async connections (`psycopg.InterfaceError`). Running `pytest` with `WindowsSelectorEventLoopPolicy` enables all sync and async tests across all drivers and ORMs:
+   On Windows, Python's default `asyncio.ProactorEventLoop` is rejected by `psycopg` async connections (`psycopg.InterfaceError`). `tests/conftest.py` registers a `pytest_asyncio_loop_factories` hook on `win32` returning `asyncio.SelectorEventLoop`, so plain `pytest` passes all sync and async tests across every driver and ORM:
    ```powershell
    $env:PGHOST = "localhost"
    $env:PGUSER = "bit"
-   .\.venv\Scripts\python.exe -c "import asyncio, sys, pytest; asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy()); sys.exit(pytest.main())"
+   .\.venv\Scripts\python.exe -m pytest
    ```
 
-5. **Run the bulk loading example (`examples/loading/example.py`)**
+5. **Run type checks and linter (from `pgvector-python`)**
+   ```powershell
+   .\.venv\Scripts\python.exe -m mypy
+   .\.venv\Scripts\python.exe -m pycodestyle . --ignore=E501,E704,W504 --exclude=.venv
+   ```
+
+6. **Run the bulk loading example (`examples/loading/example.py`)**
    ```powershell
    $env:PGHOST = "localhost"
    $env:PGUSER = "bit"
@@ -79,6 +84,9 @@ Additionally, passing a `pgvector.Bit` instance directly into SQLAlchemy `BIT` b
 | --- | --- | --- | --- |
 | Offline unit tests | `pytest tests/test_bit.py tests/test_half_vector.py tests/test_sparse_vector.py tests/test_vector.py` | **122 passed** (`1.25s`) | Pure Python, NumPy, and SciPy vector/bit tests |
 | Offline SQLAlchemy `BIT` compilation | `Item.binary_embedding.hamming_distance('101' / Bit('101'))` & `jaccard_distance('101')` with `literal_binds=True` | **Passed** | Compiled cleanly to `<~> '101'` and `<%%> '101'` |
-| Full suite (default Windows event loop) | `.\.venv\Scripts\python.exe -m pytest` | **568 passed, 13 failed** (`67.54s`) | All 13 failures were `psycopg` async tests due to Windows default `ProactorEventLoop` |
-| Full suite (`WindowsSelectorEventLoopPolicy`) | `pytest.main()` with `WindowsSelectorEventLoopPolicy` | **581 passed** (`25.43s`) | All 12 test modules passed (`asyncpg`, `bit`, `django`, `half_vector`, `peewee`, `pg8000`, `psycopg`, `psycopg2`, `sparse_vector`, `sqlalchemy`, `sqlmodel`, `vector`) |
+| Full suite (before `conftest.py` hook) | `.\.venv\Scripts\python.exe -m pytest` | **568 passed, 13 failed** (`67.54s`) | Baseline before adding `SelectorEventLoop` hook; all 13 failures were `psycopg` async under `ProactorEventLoop` |
+| Full suite (with `conftest.py` `SelectorEventLoop` hook) | `.\.venv\Scripts\python.exe -m pytest` | **581 passed** | All 12 test modules passed (`asyncpg`, `bit`, `django`, `half_vector`, `peewee`, `pg8000`, `psycopg`, `psycopg2`, `sparse_vector`, `sqlalchemy`, `sqlmodel`, `vector`) |
+| Type check (`mypy`) | `.\.venv\Scripts\python.exe -m mypy` | **Passed** (`0` issues) | `Success: no issues found in 54 source files` |
+| Linter (`pycodestyle`) | `.\.venv\Scripts\python.exe -m pycodestyle . --ignore=E501,E704,W504 --exclude=.venv` | **Passed** (`0` issues) | Clean across codebase and tests |
+| Type check (`ty`) | `.\.venv\Scripts\ty.exe check` | **21 diagnostics** | All 21 in upstream `tests/test_sqlmodel.py` (`sqlmodel 0.0.50` tuple inference); 0 in `pgvector/` or modified test files |
 | Bulk loading example | `.\.venv\Scripts\python.exe examples\loading\example.py` | **Success** | Loaded `1000000` 128-dimensional vector rows via binary `COPY` into `pgvector_example` |

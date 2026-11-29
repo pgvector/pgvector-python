@@ -10,9 +10,19 @@ class BIT(TypeDecorator[Any]):
     cache_ok = True
     _string = String()
 
-    def process_bind_param(self, value: Any, dialect: Any) -> Any:
+    @staticmethod
+    def _to_text(value: Any) -> Any:
         if isinstance(value, Bit):
-            value = value.to_text()
+            return value.to_text()
+        if isinstance(value, str):
+            # Convert str subclasses (e.g. postgresql.BitString) to plain str
+            return str(value)
+        if value is not None and value.__class__.__module__.startswith('asyncpg') and value.__class__.__name__ == 'BitString':
+            return value.as_string()
+        return value
+
+    def process_bind_param(self, value: Any, dialect: Any) -> Any:
+        value = self._to_text(value)
         if dialect.__class__.__name__ == 'PGDialect_asyncpg' and isinstance(value, str):
             import asyncpg
             return asyncpg.BitString(value)  # type: ignore
@@ -22,9 +32,7 @@ class BIT(TypeDecorator[Any]):
         string_literal_processor = self._string._cached_literal_processor(dialect)
 
         def process(value: Any) -> Any:
-            if isinstance(value, Bit):
-                value = value.to_text()
-            return string_literal_processor(value)  # type: ignore
+            return string_literal_processor(self._to_text(value))  # type: ignore
         return process
 
     class Comparator(TypeDecorator.Comparator[Any]):  # type: ignore
