@@ -839,11 +839,21 @@ Everyone is encouraged to help improve this project. Here are a few ways you can
 To get started with development:
 
 ```sh
-git clone https://github.com/pgvector/pgvector-python.git
+git clone https://github.com/shikhar-gangwar/pgvector-python.git
 cd pgvector-python
-pip install --group dev
+pip install -e . --group dev --group numpy --group scipy
 createdb pgvector_python_test
 pytest
+```
+
+On Windows with Docker Desktop (`pgvector/pgvector:pg17`), start PostgreSQL and run the full suite with `WindowsSelectorEventLoopPolicy` (required for `psycopg` async tests on Windows):
+
+```powershell
+docker run -d --name pgvector-test -e POSTGRES_USER=bit -e POSTGRES_DB=pgvector_python_test -e POSTGRES_HOST_AUTH_METHOD=trust -p 5432:5432 pgvector/pgvector:pg17
+docker exec -it pgvector-test createdb -U bit pgvector_example
+$env:PGHOST = "localhost"
+$env:PGUSER = "bit"
+.\.venv\Scripts\python.exe -c "import asyncio, sys, pytest; asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy()); sys.exit(pytest.main())"
 ```
 
 To run an example:
@@ -855,13 +865,17 @@ createdb pgvector_example
 python3 example.py
 ```
 
-## Fork Attribution and Changes
+## Fork Attribution, Context, and Results
 
-This repository is an attributed fork of [pgvector/pgvector-python](https://github.com/pgvector/pgvector-python) by Andrew Kane, licensed under the MIT License. All original copyright notices, license conditions, and upstream attribution are preserved.
+This repository is an attributed fork of [pgvector/pgvector-python](https://github.com/pgvector/pgvector-python) by Andrew Kane, licensed under the MIT License ([LICENSE.txt](LICENSE.txt)). All original copyright notices, license conditions, and upstream attribution are preserved.
 
-### Specific Changes in this Fork
+For full technical context, implementation notes, and verified test/example outputs, see [CONTEXT_AND_RESULTS.md](CONTEXT_AND_RESULTS.md).
+
+### Specific Changes in this Repository
 - **SQLAlchemy `BIT` literal binds and object support (`pgvector/sqlalchemy/bit.py`)**:
   - Implemented `literal_processor` for `BIT` in SQLAlchemy to support compiling queries with `compile_kwargs={'literal_binds': True}`. Previously, while `VECTOR`, `HALFVEC`, and `SPARSEVEC` implemented `literal_processor`, `BIT` inherited the default from `PGBit` (which returns `None`), causing `sqlalchemy.exc.CompileError: No literal value renderer is available for literal value "'101'" with datatype BIT`.
   - Added support in `BIT.process_bind_param` and `BIT.literal_processor` for `pgvector.Bit` instances by converting them to bit string text, allowing `Bit` objects to be passed cleanly across SQLAlchemy queries and expressions.
   - Added regression test assertions to `test_literal_binds` in `tests/test_sqlalchemy.py`.
+- **Context, Verification, and Documentation (`CONTEXT_AND_RESULTS.md`, `README.md`)**:
+  - Verified all **581 tests** pass against `pgvector/pgvector:pg17` (including all sync/async driver and ORM suites when using `WindowsSelectorEventLoopPolicy` on Windows) and verified `examples/loading/example.py` loading 1,000,000 rows into PostgreSQL.
 
