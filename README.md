@@ -296,9 +296,12 @@ session.scalars(select(Item).order_by(order).limit(5))
 Re-rank by the original vectors for better recall
 
 ```python
+from sqlalchemy.orm import aliased
+
 order = func.cast(func.binary_quantize(Item.embedding), BIT(3)).hamming_distance(func.binary_quantize(func.cast([3, -1, 2], VECTOR(3))))
-subquery = session.query(Item).order_by(order).limit(20).subquery()
-session.scalars(select(subquery).order_by(subquery.c.embedding.cosine_distance([3, -1, 2])).limit(5))
+subquery = select(Item).order_by(order).limit(20).subquery()
+candidate = aliased(Item, subquery)
+session.scalars(select(candidate).order_by(candidate.embedding.cosine_distance([3, -1, 2])).limit(5))
 ```
 
 #### Arrays
