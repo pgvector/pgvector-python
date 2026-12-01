@@ -1,5 +1,5 @@
 from django.db.models import FloatField, Func, Value
-from .. import Vector, HalfVector, SparseVector
+from .. import Bit, Vector, HalfVector, SparseVector
 from typing import Any
 
 
@@ -24,6 +24,10 @@ class BitDistanceBase(Func):
 
     def __init__(self, expression: Any, vector: Any, /, **extra: Any) -> None:
         if not hasattr(vector, 'resolve_expression'):
+            if isinstance(vector, Bit):
+                vector = vector.to_text()
+                # Keep the normalized value hashable for Django's expression identity.
+                self._constructor_args = ((expression, vector), extra)
             vector = Value(vector)
         super().__init__(expression, vector, **extra)
 
