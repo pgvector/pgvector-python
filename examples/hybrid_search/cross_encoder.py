@@ -64,9 +64,10 @@ async def main():
     await create_schema(conn)
     await insert_data(conn)
 
-    # perform queries in parallel
-    results = await asyncio.gather(semantic_search(conn, query), keyword_search(conn, query))
-    results = rerank(query, results)
+    # Psycopg serializes queries on a shared connection.
+    semantic_results = await semantic_search(conn, query)
+    keyword_results = await keyword_search(conn, query)
+    results = rerank(query, [semantic_results, keyword_results])
     print(results)
 
 
