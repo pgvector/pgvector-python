@@ -68,12 +68,12 @@ class TestSqlmodel:
         stmt = select(Item)
         with Session(engine) as session:
             items = session.exec(stmt).all()
-            assert items[0].id == 1
-            assert items[1].id == 2
-            assert items[2].id == 3
-            assert items[0].embedding == [1.5, 2, 3]
-            assert items[1].embedding == [4, 5, 6]
-            assert items[2].embedding is None
+            assert items[0].id == 1  # type: ignore
+            assert items[1].id == 2  # type: ignore
+            assert items[2].id == 3  # type: ignore
+            assert items[0].embedding == [1.5, 2, 3]  # type: ignore
+            assert items[1].embedding == [4, 5, 6]  # type: ignore
+            assert items[2].embedding is None  # type: ignore
 
     def test_vector(self) -> None:
         with Session(engine) as session:
@@ -86,25 +86,25 @@ class TestSqlmodel:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.embedding).l2_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 3, 2]
+            assert [v.id for v in items] == [1, 3, 2]  # type: ignore
 
     def test_vector_max_inner_product(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.embedding).max_inner_product([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [2, 3, 1]
+            assert [v.id for v in items] == [2, 3, 1]  # type: ignore
 
     def test_vector_cosine_distance(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.embedding).cosine_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 2, 3]
+            assert [v.id for v in items] == [1, 2, 3]  # type: ignore
 
     def test_vector_l1_distance(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.embedding).l1_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 3, 2]
+            assert [v.id for v in items] == [1, 3, 2]  # type: ignore
 
     def test_halfvec(self) -> None:
         with Session(engine) as session:
@@ -117,25 +117,25 @@ class TestSqlmodel:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.half_embedding).l2_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 3, 2]
+            assert [v.id for v in items] == [1, 3, 2]  # type: ignore
 
     def test_halfvec_max_inner_product(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.half_embedding).max_inner_product([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [2, 3, 1]
+            assert [v.id for v in items] == [2, 3, 1]  # type: ignore
 
     def test_halfvec_cosine_distance(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.half_embedding).cosine_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 2, 3]
+            assert [v.id for v in items] == [1, 2, 3]  # type: ignore
 
     def test_halfvec_l1_distance(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.half_embedding).l1_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 3, 2]
+            assert [v.id for v in items] == [1, 3, 2]  # type: ignore
 
     def test_bit(self) -> None:
         with Session(engine) as session:
@@ -148,13 +148,13 @@ class TestSqlmodel:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.binary_embedding).hamming_distance('101')))  # type: ignore
-            assert [v.id for v in items] == [2, 3, 1]
+            assert [v.id for v in items] == [2, 3, 1]  # type: ignore
 
     def test_bit_jaccard_distance(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.binary_embedding).jaccard_distance('101')))  # type: ignore
-            assert [v.id for v in items] == [2, 3, 1]
+            assert [v.id for v in items] == [2, 3, 1]  # type: ignore
 
     def test_sparsevec(self) -> None:
         with Session(engine) as session:
@@ -167,31 +167,31 @@ class TestSqlmodel:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.sparse_embedding).l2_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 3, 2]
+            assert [v.id for v in items] == [1, 3, 2]  # type: ignore
 
     def test_sparsevec_max_inner_product(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.sparse_embedding).max_inner_product([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [2, 3, 1]
+            assert [v.id for v in items] == [2, 3, 1]  # type: ignore
 
     def test_sparsevec_cosine_distance(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.sparse_embedding).cosine_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 2, 3]
+            assert [v.id for v in items] == [1, 2, 3]  # type: ignore
 
     def test_sparsevec_l1_distance(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).order_by(col(Item.sparse_embedding).l1_distance([1, 1, 1])))  # type: ignore
-            assert [v.id for v in items] == [1, 3, 2]
+            assert [v.id for v in items] == [1, 3, 2]  # type: ignore
 
     def test_filter(self) -> None:
         create_items()
         with Session(engine) as session:
             items = session.exec(select(Item).filter(col(Item.embedding).l2_distance([1, 1, 1]) < 1))  # type: ignore
-            assert [v.id for v in items] == [1]
+            assert [v.id for v in items] == [1]  # type: ignore
 
     def test_select(self) -> None:
         with Session(engine) as session:
