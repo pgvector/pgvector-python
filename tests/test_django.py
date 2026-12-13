@@ -458,6 +458,11 @@ class TestDjango:
         item = Item(id=1, embedding=[1, 2, 3], half_embedding=[1, 2, 3], binary_embedding='101', sparse_embedding=SparseVector([1, 2, 3]))
         item.full_clean()
 
+    def test_clean_sparsevec_list(self) -> None:
+        item = Item(id=1, sparse_embedding=[1, 0, 3])
+        item.full_clean()
+        assert item.sparse_embedding == SparseVector([1, 0, 3])
+
     def test_get_or_create(self) -> None:
         Item.objects.get_or_create(embedding=[1, 2, 3])
 
