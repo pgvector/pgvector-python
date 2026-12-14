@@ -20,7 +20,6 @@ class SparseVectorField(Field):
         return SparseVector._from_db(value)
 
     def case_value(self, value: Any) -> Any:
-        # CASE branches are untyped on Postgres (used by bulk_update)
         return Cast(self.to_value(value), 'sparsevec')
 
     def _distance(self, op: str, vector: object, /) -> Expression:

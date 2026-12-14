@@ -13,7 +13,6 @@ class FixedBitField(Field):
         return [self.max_length] if self.max_length else None
 
     def case_value(self, value: Any) -> Any:
-        # CASE branches are untyped on Postgres (used by bulk_update)
         return Cast(self.to_value(value), 'varbit')
 
     def _distance(self, op: str, vector: object, /) -> Expression:
