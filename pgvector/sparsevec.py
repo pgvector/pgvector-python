@@ -153,12 +153,15 @@ class SparseVector:
         if any(i < 0 or i >= self._dim for i in self._indices):
             raise ValueError('sparsevec index out of bounds')
 
-    def _validate_sorted(self) -> None:
+    def _validate_parts(self) -> None:
         for i, j in pairwise(self._indices):
             if i == j:
                 raise ValueError('sparsevec indices must not contain duplicates')
             if i > j:
                 raise ValueError('sparsevec indices must be in ascending order')
+
+        if 0 in self._values:
+            raise ValueError('sparsevec cannot contain zero values')
 
     @classmethod
     def from_text(cls, value: str, /) -> SparseVector:
@@ -195,7 +198,7 @@ class SparseVector:
         vec._values = values
         # TODO uncomment in 0.6.0
         # vec._validate()
-        # vec._validate_sorted()
+        # vec._validate_parts()
         return vec
 
     @classmethod
