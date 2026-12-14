@@ -96,6 +96,7 @@ class SparseVector:
         return pack(f'>iii{nnz}i{nnz}f', self._dim, nnz, 0, *self._indices, *self._values)
 
     def _from_dict(self, d: dict[int, float], dim: int) -> None:
+        # TODO check indices are int in 0.6.0
         elements = [(i, v) for i, v in d.items() if v != 0]
         elements.sort()
 
