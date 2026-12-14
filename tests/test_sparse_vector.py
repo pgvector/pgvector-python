@@ -24,8 +24,8 @@ class TestSparseVector:
         with pytest.raises(ValueError, match='could not convert string to float'):
             SparseVector([1, 'two', 3])  # type: ignore
 
-    # TODO raise ValueError in 0.6.0
     def test_init_list_list(self) -> None:
+        # TODO raise ValueError in 0.6.0
         with pytest.raises(TypeError, match='must be a string or a real number'):
             SparseVector([[1, 2], [3, 4]])  # type: ignore
 
@@ -50,11 +50,11 @@ class TestSparseVector:
             SparseVector(np.array(['one', 'two', 'three']))
         assert 'could not convert string to float' in str(error.value)
 
-    # TODO raise ValueError in 0.6.0
     def test_init_ndarray_2d(self) -> None:
         if np is None:
             pytest.skip('NumPy required')
 
+        # TODO raise ValueError in 0.6.0
         with pytest.raises(TypeError):
             SparseVector(np.array([[1, 2], [3, 4]]))
 
