@@ -42,6 +42,23 @@ class TestSparseVector:
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
         assert vec.indices() == [0, 2, 4]
 
+    def test_init_ndarray_str(self) -> None:
+        if np is None:
+            pytest.skip('NumPy required')
+
+        with pytest.raises(ValueError) as error:
+            SparseVector(np.array(['one', 'two', 'three']))
+        assert 'could not convert string to float' in str(error.value)
+
+    # TODO raise ValueError in 0.6.0
+    def test_init_ndarray_2d(self) -> None:
+        if np is None:
+            pytest.skip('NumPy required')
+
+        with pytest.raises(TypeError) as error:
+            SparseVector(np.array([[1, 2], [3, 4]]))
+        assert 'only 0-dimensional arrays can be converted to Python scalars' in str(error.value)
+
     def test_init_dict(self) -> None:
         vec = SparseVector({2: 2, 4: 3, 0: 1, 3: 0}, 6)
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
