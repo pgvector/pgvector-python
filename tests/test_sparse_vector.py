@@ -221,6 +221,10 @@ class TestSparseVector:
     #     with pytest.raises(ValueError, match='sparsevec indices must be in ascending order'):
     #         SparseVector.from_text('{2:1,2:1}/3')
 
+    def test_from_text_zero(self) -> None:
+        # TODO raise error in 0.6.0
+        assert SparseVector.from_text('{2:0}/3').values() == [0]
+
     def test_from_binary(self) -> None:
         data = struct.pack('>iii3i3f', 6, 3, 0, 0, 2, 4, 1.5, 2, 3)
         assert SparseVector.from_binary(data) == SparseVector([1.5, 0, 2, 0, 3, 0])
