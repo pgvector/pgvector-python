@@ -1,4 +1,5 @@
 from __future__ import annotations
+from itertools import pairwise
 from struct import pack, unpack_from
 from typing import TYPE_CHECKING, Final, cast, overload
 from ._utils import is_sparse_array, ndarray
@@ -153,8 +154,10 @@ class SparseVector:
             raise ValueError('sparsevec index out of bounds')
 
     def _validate_sorted(self) -> None:
-        for i in range(len(self._indices) - 1):
-            if self._indices[i] >= self._indices[i + 1]:
+        for i, j in pairwise(self._indices):
+            if i == j:
+                raise ValueError('sparsevec indices must not contain duplicates')
+            if i > j:
                 raise ValueError('sparsevec indices must be in ascending order')
 
     @classmethod
