@@ -1,4 +1,4 @@
-from peewee import Expression, Field
+from peewee import Cast, Expression, Field
 from typing import Any
 from .. import Vector
 
@@ -18,6 +18,10 @@ class VectorField(Field):
 
     def python_value(self, value: Any) -> list[float] | None:
         return Vector._from_db(value)
+
+    def case_value(self, value: Any) -> Any:
+        # CASE branches are untyped on Postgres (used by bulk_update)
+        return Cast(self.to_value(value), 'vector')
 
     def _distance(self, op: str, vector: object, /) -> Expression:
         return Expression(lhs=self, op=op, rhs=self.to_value(vector))
