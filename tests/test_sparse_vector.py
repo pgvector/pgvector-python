@@ -217,7 +217,7 @@ class TestSparseVector:
         assert SparseVector.from_text('{2:1,2:1}/3').to_list() == [0, 1, 0]
 
     def test_from_text_zero(self) -> None:
-        # TODO raise error in 0.6.0
+        # TODO raise ValueError in 0.6.0
         assert SparseVector.from_text('{2:0}/3').to_list() == [0, 0, 0]
 
     def test_from_binary(self) -> None:
@@ -247,17 +247,17 @@ class TestSparseVector:
 
     def test_from_binary_unsorted(self) -> None:
         data = struct.pack('>iii2i2f', 3, 2, 0, 1, 0, 1, 1)
-        # TODO raise error in 0.6.0
+        # TODO raise ValueError in 0.6.0
         assert SparseVector.from_binary(data).to_list() == [1, 1, 0]
 
     def test_from_binary_duplicate(self) -> None:
         data = struct.pack('>iii2i2f', 3, 2, 0, 1, 1, 1, 1)
-        # TODO raise error in 0.6.0
+        # TODO raise ValueError in 0.6.0
         assert SparseVector.from_binary(data).to_list() == [0, 1, 0]
 
     def test_from_binary_zero(self) -> None:
         data = struct.pack('>iii1i1f', 3, 1, 0, 1, 0)
-        # TODO raise error in 0.6.0
+        # TODO raise ValueError in 0.6.0
         assert SparseVector.from_binary(data).to_list() == [0, 0, 0]
 
     def test_out_of_range(self) -> None:
