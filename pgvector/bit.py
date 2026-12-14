@@ -86,7 +86,7 @@ class Bit:
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> Bit:
         length, = unpack_from('>i', value)
-        data = memoryview(value)[4:].tobytes()
+        data = memoryview(value).cast('B')[4:].tobytes()
 
         if length < 0 or len(data) != (length + 7) // 8:
             raise ValueError('invalid length')

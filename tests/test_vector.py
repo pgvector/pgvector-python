@@ -125,6 +125,11 @@ class TestVector:
     def test_from_binary(self) -> None:
         assert Vector.from_binary(struct.pack('>hh3f', 3, 0, 1.5, 2, 3)) == Vector([1.5, 2, 3])
 
+    def test_from_binary_memoryview(self) -> None:
+        value = Vector([1.5, 2, 3])
+        data = memoryview(value.to_binary()).cast('H')
+        assert Vector.from_binary(data) == value
+
     def test_from_binary_zero_length(self) -> None:
         # TODO change to ValueError('invalid length') in 0.6.0
         with pytest.raises(struct.error, match='unpack_from requires a buffer of at least 4 bytes'):

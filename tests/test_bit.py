@@ -134,6 +134,11 @@ class TestBit:
     def test_from_binary(self) -> None:
         assert Bit.from_binary(struct.pack('>iB', 3, 5 << 5)) == Bit('101')
 
+    def test_from_binary_memoryview(self) -> None:
+        value = Bit('101010101')
+        data = memoryview(value.to_binary()).cast('H')
+        assert Bit.from_binary(data) == value
+
     def test_from_binary_zero_length(self) -> None:
         # TODO change to ValueError('invalid length') in 0.6.0
         with pytest.raises(struct.error, match='unpack_from requires a buffer of at least 4 bytes'):
