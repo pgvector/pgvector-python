@@ -217,7 +217,7 @@ class TestSparseVector:
         assert SparseVector.from_text('{2:1,2:1}/3').to_list() == [0, 1, 0]
 
     def test_from_text_zero_value(self) -> None:
-        # TODO raise ValueError in 0.6.0
+        # TODO raise ValueError('sparsevec cannot contain zero values') in 0.6.0
         assert SparseVector.from_text('{2:0}/3').to_list() == [0, 0, 0]
 
     def test_from_binary(self) -> None:
@@ -247,17 +247,17 @@ class TestSparseVector:
 
     def test_from_binary_out_of_order_index(self) -> None:
         data = struct.pack('>iii2i2f', 3, 2, 0, 1, 0, 1, 1)
-        # TODO raise ValueError in 0.6.0
+        # TODO raise ValueError('sparsevec indices must be in ascending order') in 0.6.0
         assert SparseVector.from_binary(data).to_list() == [1, 1, 0]
 
     def test_from_binary_duplicate_index(self) -> None:
         data = struct.pack('>iii2i2f', 3, 2, 0, 1, 1, 1, 1)
-        # TODO raise ValueError in 0.6.0
+        # TODO raise ValueError('sparsevec indices must not contain duplicates') in 0.6.0
         assert SparseVector.from_binary(data).to_list() == [0, 1, 0]
 
     def test_from_binary_zero_value(self) -> None:
         data = struct.pack('>iii1i1f', 3, 1, 0, 1, 0)
-        # TODO raise ValueError in 0.6.0
+        # TODO raise ValueError('sparsevec cannot contain zero values') in 0.6.0
         assert SparseVector.from_binary(data).to_list() == [0, 0, 0]
 
     def test_out_of_range(self) -> None:
