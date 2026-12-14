@@ -24,6 +24,11 @@ class TestSparseVector:
         with pytest.raises(ValueError, match='could not convert string to float'):
             SparseVector([1, 'two', 3])  # type: ignore
 
+    # TODO raise ValueError in 0.6.0
+    def test_init_list_list(self) -> None:
+        with pytest.raises(TypeError, match='must be a string or a real number'):
+            SparseVector([[1, 2], [3, 4]])  # type: ignore
+
     def test_init_list_dimensions(self) -> None:
         with pytest.raises(ValueError) as error:
             SparseVector([1, 0, 2, 0, 3, 0], 6)  # type: ignore
