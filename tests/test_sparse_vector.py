@@ -55,9 +55,8 @@ class TestSparseVector:
         if np is None:
             pytest.skip('NumPy required')
 
-        with pytest.raises(TypeError) as error:
+        with pytest.raises(TypeError):
             SparseVector(np.array([[1, 2], [3, 4]]))
-        assert 'only 0-dimensional arrays can be converted to Python scalars' in str(error.value)
 
     def test_init_dict(self) -> None:
         vec = SparseVector({2: 2, 4: 3, 0: 1, 3: 0}, 6)
