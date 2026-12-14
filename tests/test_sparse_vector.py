@@ -74,6 +74,14 @@ class TestSparseVector:
         # TODO raise ValueError('sparsevec index out of bounds') in 0.6.0
         assert SparseVector({3: 1}, 3) == SparseVector({3: 1}, 3)
 
+    def test_init_dict_non_number_index(self) -> None:
+        with pytest.raises(ValueError, match='invalid literal for int'):
+            SparseVector({'a': 1}, 1)  # type: ignore
+
+    def test_init_dict_non_number_value(self) -> None:
+        with pytest.raises(ValueError, match='could not convert string to float'):
+            SparseVector({0: 'a'}, 1)  # type: ignore
+
     def test_init_dict_negative_dimensions(self) -> None:
         # TODO raise ValueError('sparsevec cannot have negative dimensions') in 0.6.0
         assert SparseVector({}, -1) == SparseVector({}, -1)
@@ -202,11 +210,11 @@ class TestSparseVector:
 
     def test_from_text_non_number_index(self) -> None:
         with pytest.raises(ValueError, match='invalid literal for int'):
-            assert SparseVector.from_text('{a:1}/1')
+            SparseVector.from_text('{a:1}/1')
 
     def test_from_text_non_number_value(self) -> None:
         with pytest.raises(ValueError, match='could not convert string to float'):
-            assert SparseVector.from_text('{1:a}/1')
+            SparseVector.from_text('{1:a}/1')
 
     def test_from_text_out_of_order_index(self) -> None:
         # TODO raise ValueError('sparsevec indices must be in ascending order') in 0.6.0
