@@ -144,3 +144,17 @@ class TestHalfVector:
     def test_from_binary_non_zero_unused(self) -> None:
         with pytest.raises(ValueError, match='expected unused to be 0'):
             HalfVector.from_binary(struct.pack('>hh', 0, 1))
+
+    def test_out_of_range(self) -> None:
+        # TODO improve
+        with pytest.raises(ValueError) as error:
+            assert HalfVector([65520])
+        assert str(error.value) == 'expected list[float]'
+
+        # TODO improve
+        with pytest.raises(ValueError) as error:
+            assert HalfVector([-65520])
+        assert str(error.value) == 'expected list[float]'
+
+        assert HalfVector([1e-8]) == HalfVector([0])
+        assert HalfVector([-1e-8]) == HalfVector([0])

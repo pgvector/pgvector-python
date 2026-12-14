@@ -262,3 +262,10 @@ class TestSparseVector:
         data = struct.pack('>iii1i1f', 3, 1, 0, 1, 0)
         # TODO raise error in 0.6.0
         assert SparseVector.from_binary(data).to_list() == [0, 0, 0]
+
+    def test_out_of_range(self) -> None:
+        # TODO make consistent with Vector
+        assert SparseVector([4e38]) == SparseVector([4e38])
+        assert SparseVector([-4e38]) == SparseVector([-4e38])
+        assert SparseVector([1e-46]) == SparseVector([1e-46])
+        assert SparseVector([-1e-46]) == SparseVector([-1e-46])
