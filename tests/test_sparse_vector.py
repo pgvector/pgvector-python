@@ -245,3 +245,18 @@ class TestSparseVector:
     def test_from_binary_non_zero_unused(self) -> None:
         with pytest.raises(ValueError, match='expected unused to be 0'):
             SparseVector.from_binary(struct.pack('>iii', 0, 0, 1))
+
+    def test_from_binary_unsorted(self) -> None:
+        data = struct.pack('>iii2i2f', 3, 2, 0, 0, 1, 1, 1)
+        # TODO raise error in 0.6.0
+        assert SparseVector.from_binary(data) == SparseVector([1, 1, 0])
+
+    def test_from_binary_duplicate(self) -> None:
+        data = struct.pack('>iii2i2f', 3, 2, 0, 1, 1, 1, 1)
+        # TODO raise error in 0.6.0
+        assert SparseVector.from_binary(data).to_list() == SparseVector([0, 1, 0]).to_list()
+
+    def test_from_binary_zero(self) -> None:
+        data = struct.pack('>iii1i1f', 3, 1, 0, 1, 0)
+        # TODO raise error in 0.6.0
+        assert SparseVector.from_binary(data).values() == [0]
