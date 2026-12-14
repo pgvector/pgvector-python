@@ -66,15 +66,15 @@ class TestSparseVector:
     def test_init_dict_empty(self) -> None:
         assert SparseVector({}, 0).to_list() == []
 
-    def test_dict_negative_index(self) -> None:
+    def test_init_dict_negative_index(self) -> None:
         # TODO raise ValueError('sparsevec index out of bounds') in 0.6.0
         assert SparseVector({-1: 1}, 3) == SparseVector({-1: 1}, 3)
 
-    def test_dict_higher_index(self) -> None:
+    def test_init_dict_higher_index(self) -> None:
         # TODO raise ValueError('sparsevec index out of bounds') in 0.6.0
         assert SparseVector({3: 1}, 3) == SparseVector({3: 1}, 3)
 
-    def test_dict_negative_dimensions(self) -> None:
+    def test_init_dict_negative_dimensions(self) -> None:
         # TODO raise ValueError('sparsevec cannot have negative dimensions') in 0.6.0
         assert SparseVector({}, -1) == SparseVector({}, -1)
 
