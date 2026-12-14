@@ -56,6 +56,14 @@ class TestHalfVector:
             HalfVector(np.array(['one', 'two', 'three']))
         assert 'could not convert string to float' in str(error.value)
 
+    def test_init_ndarray_2d(self) -> None:
+        if np is None:
+            pytest.skip('NumPy required')
+
+        with pytest.raises(ValueError) as error:
+            HalfVector(np.array([[1, 2], [3, 4]]))
+        assert 'expected ndim to be 1' in str(error.value)
+
     def test_init_int(self) -> None:
         with pytest.raises(ValueError) as error:
             HalfVector(1)  # type: ignore

@@ -78,6 +78,14 @@ class TestBit:
             Bit(arr)  # type: ignore
         assert str(error.value) == 'expected elements to be boolean'
 
+    def test_init_ndarray_2d(self) -> None:
+        if np is None:
+            pytest.skip('NumPy required')
+
+        with pytest.raises(ValueError) as error:
+            Bit(np.array([[True, False], [True, False]]))
+        assert 'expected ndim to be 1' in str(error.value)
+
     def test_init_bool(self) -> None:
         with pytest.raises(ValueError) as error:
             Bit(True)  # type: ignore
