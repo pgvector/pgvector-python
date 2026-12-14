@@ -211,19 +211,17 @@ class TestSparseVector:
         with pytest.raises(ValueError, match='could not convert string to float'):
             assert SparseVector.from_text('{1:a}/1')
 
-    # TODO uncomment in 0.6.0
-    # def test_from_text_unsorted(self) -> None:
-    #     with pytest.raises(ValueError, match='sparsevec indices must be in ascending order'):
-    #         SparseVector.from_text('{2:1,1:1}/3')
+    def test_from_text_unsorted(self) -> None:
+        # TODO raise ValueError('sparsevec indices must be in ascending order') in 0.6.0
+        assert SparseVector.from_text('{2:1,1:1}/3').to_list() == [1, 1, 0]
 
-    # TODO uncomment in 0.6.0
-    # def test_from_text_duplicate(self) -> None:
-    #     with pytest.raises(ValueError, match='sparsevec indices must be in ascending order'):
-    #         SparseVector.from_text('{2:1,2:1}/3')
+    def test_from_text_duplicate(self) -> None:
+        # TODO raise ValueError('sparsevec indices must be in ascending order') in 0.6.0
+        assert SparseVector.from_text('{2:1,2:1}/3').to_list() == [0, 1, 0]
 
     def test_from_text_zero(self) -> None:
         # TODO raise error in 0.6.0
-        assert SparseVector.from_text('{2:0}/3').values() == [0]
+        assert SparseVector.from_text('{2:0}/3').to_list() == [0, 0, 0]
 
     def test_from_binary(self) -> None:
         data = struct.pack('>iii3i3f', 6, 3, 0, 0, 2, 4, 1.5, 2, 3)
@@ -251,16 +249,16 @@ class TestSparseVector:
             SparseVector.from_binary(struct.pack('>iii', 0, 0, 1))
 
     def test_from_binary_unsorted(self) -> None:
-        data = struct.pack('>iii2i2f', 3, 2, 0, 0, 1, 1, 1)
+        data = struct.pack('>iii2i2f', 3, 2, 0, 1, 0, 1, 1)
         # TODO raise error in 0.6.0
-        assert SparseVector.from_binary(data) == SparseVector([1, 1, 0])
+        assert SparseVector.from_binary(data).to_list() == [1, 1, 0]
 
     def test_from_binary_duplicate(self) -> None:
         data = struct.pack('>iii2i2f', 3, 2, 0, 1, 1, 1, 1)
         # TODO raise error in 0.6.0
-        assert SparseVector.from_binary(data).to_list() == SparseVector([0, 1, 0]).to_list()
+        assert SparseVector.from_binary(data).to_list() == [0, 1, 0]
 
     def test_from_binary_zero(self) -> None:
         data = struct.pack('>iii1i1f', 3, 1, 0, 1, 0)
         # TODO raise error in 0.6.0
-        assert SparseVector.from_binary(data).values() == [0]
+        assert SparseVector.from_binary(data).to_list() == [0, 0, 0]
