@@ -165,7 +165,13 @@ class SparseVector:
 
     @classmethod
     def from_text(cls, value: str, /) -> SparseVector:
-        elements, dim = value.split('/', 2)
+        parts = value.split('/', 2)
+
+        if len(parts) != 2 or len(parts[0]) < 2 or parts[0][0] != '{' or parts[0][-1] != '}':
+            raise ValueError('malformed sparsevec literal')
+
+        elements, dim = parts
+
         indices: list[int] = []
         values: list[float] = []
         # split on empty string returns single element list

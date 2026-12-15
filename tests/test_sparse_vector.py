@@ -206,7 +206,7 @@ class TestSparseVector:
         assert SparseVector.from_text('{1:1.5,3:2,5:3}/6') == SparseVector([1.5, 0, 2, 0, 3, 0])
 
     def test_from_text_zero_length(self) -> None:
-        with pytest.raises(ValueError, match='not enough values to unpack'):
+        with pytest.raises(ValueError, match='malformed sparsevec literal'):
             SparseVector.from_text('')
 
     def test_from_text_zero_dimensions(self) -> None:
