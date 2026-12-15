@@ -103,8 +103,7 @@ class SparseVector:
         self._dim = int(dim)
         self._indices = [int(v[0]) for v in elements]
         self._values = [float(v[1]) for v in elements]
-        # TODO uncomment in 0.6.0
-        # self._validate()
+        self._validate()
 
     def _from_sparse(self, arr: sparray | spmatrix, /) -> None:
         value: coo_array | coo_matrix = arr.tocoo(copy=False)  # type: ignore
@@ -149,20 +148,20 @@ class SparseVector:
 
     def _validate(self) -> None:
         if self._dim < 0:
-            raise ValueError('sparsevec cannot have negative dimensions')
+            raise ValueError('negative dimensions')
 
         if any(i < 0 or i >= self._dim for i in self._indices):
-            raise ValueError('sparsevec index out of bounds')
+            raise ValueError('index out of bounds')
 
     def _validate_parts(self) -> None:
         for i, j in pairwise(self._indices):
             if i == j:
-                raise ValueError('sparsevec indices must not contain duplicates')
+                raise ValueError('duplicate index')
             if i > j:
-                raise ValueError('sparsevec indices must be in ascending order')
+                raise ValueError('index out of order')
 
         if 0 in self._values:
-            raise ValueError('sparsevec cannot contain zero values')
+            raise ValueError('zero value')
 
     @classmethod
     def from_text(cls, value: str, /) -> SparseVector:
@@ -197,9 +196,8 @@ class SparseVector:
         vec._dim = dim
         vec._indices = indices
         vec._values = values
-        # TODO uncomment in 0.6.0
-        # vec._validate()
-        # vec._validate_parts()
+        vec._validate()
+        vec._validate_parts()
         return vec
 
     @classmethod

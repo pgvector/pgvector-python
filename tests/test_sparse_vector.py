@@ -67,12 +67,12 @@ class TestSparseVector:
         assert SparseVector({}, 0).to_list() == []
 
     def test_init_dict_negative_index(self) -> None:
-        # TODO raise ValueError('sparsevec index out of bounds') in 0.6.0
-        assert SparseVector({-1: 1}, 3) == SparseVector({-1: 1}, 3)
+        with pytest.raises(ValueError, match='index out of bounds'):
+            SparseVector({-1: 1}, 3)
 
     def test_init_dict_higher_index(self) -> None:
-        # TODO raise ValueError('sparsevec index out of bounds') in 0.6.0
-        assert SparseVector({3: 1}, 3) == SparseVector({3: 1}, 3)
+        with pytest.raises(ValueError, match='index out of bounds'):
+            SparseVector({3: 1}, 3)
 
     def test_init_dict_non_int_index(self) -> None:
         # TODO raise ValueError('sparsevec index must be int/expected dict[int, float]') in 0.6.0
@@ -87,8 +87,8 @@ class TestSparseVector:
             SparseVector({0: 'a'}, 1)  # type: ignore
 
     def test_init_dict_negative_dimensions(self) -> None:
-        # TODO raise ValueError('sparsevec cannot have negative dimensions') in 0.6.0
-        assert SparseVector({}, -1) == SparseVector({}, -1)
+        with pytest.raises(ValueError, match='negative dimensions'):
+            SparseVector({}, -1)
 
     def test_init_dict_no_dimensions(self) -> None:
         with pytest.raises(ValueError) as error:
@@ -221,16 +221,16 @@ class TestSparseVector:
             SparseVector.from_text('{1:a}/1')
 
     def test_from_text_out_of_order_index(self) -> None:
-        # TODO raise ValueError('sparsevec indices must be in ascending order') in 0.6.0
-        assert SparseVector.from_text('{2:1,1:1}/3').to_list() == [1, 1, 0]
+        with pytest.raises(ValueError, match='index out of order'):
+            SparseVector.from_text('{2:1,1:1}/3')
 
     def test_from_text_duplicate_index(self) -> None:
-        # TODO raise ValueError('sparsevec indices must not contain duplicates') in 0.6.0
-        assert SparseVector.from_text('{2:1,2:1}/3').to_list() == [0, 1, 0]
+        with pytest.raises(ValueError, match='duplicate index'):
+            SparseVector.from_text('{2:1,2:1}/3')
 
     def test_from_text_zero_value(self) -> None:
-        # TODO raise ValueError('sparsevec cannot contain zero values') in 0.6.0
-        assert SparseVector.from_text('{2:0}/3').to_list() == [0, 0, 0]
+        with pytest.raises(ValueError, match='zero value'):
+            SparseVector.from_text('{2:0}/3')
 
     def test_from_binary(self) -> None:
         data = struct.pack('>iii3i3f', 6, 3, 0, 0, 2, 4, 1.5, 2, 3)
@@ -258,19 +258,16 @@ class TestSparseVector:
             SparseVector.from_binary(struct.pack('>iii', 0, 0, 1))
 
     def test_from_binary_out_of_order_index(self) -> None:
-        data = struct.pack('>iii2i2f', 3, 2, 0, 1, 0, 1, 1)
-        # TODO raise ValueError('sparsevec indices must be in ascending order') in 0.6.0
-        assert SparseVector.from_binary(data).to_list() == [1, 1, 0]
+        with pytest.raises(ValueError, match='index out of order'):
+            SparseVector.from_binary(struct.pack('>iii2i2f', 3, 2, 0, 1, 0, 1, 1))
 
     def test_from_binary_duplicate_index(self) -> None:
-        data = struct.pack('>iii2i2f', 3, 2, 0, 1, 1, 1, 1)
-        # TODO raise ValueError('sparsevec indices must not contain duplicates') in 0.6.0
-        assert SparseVector.from_binary(data).to_list() == [0, 1, 0]
+        with pytest.raises(ValueError, match='duplicate index'):
+            SparseVector.from_binary(struct.pack('>iii2i2f', 3, 2, 0, 1, 1, 1, 1))
 
     def test_from_binary_zero_value(self) -> None:
-        data = struct.pack('>iii1i1f', 3, 1, 0, 1, 0)
-        # TODO raise ValueError('sparsevec cannot contain zero values') in 0.6.0
-        assert SparseVector.from_binary(data).to_list() == [0, 0, 0]
+        with pytest.raises(ValueError, match='zero value'):
+            SparseVector.from_binary(struct.pack('>iii1i1f', 3, 1, 0, 1, 0))
 
     def test_out_of_range(self) -> None:
         # TODO make consistent with Vector
