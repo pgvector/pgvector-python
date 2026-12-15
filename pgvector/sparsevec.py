@@ -177,7 +177,10 @@ class SparseVector:
         # split on empty string returns single element list
         if len(elements) > 2:
             for e in elements[1:-1].split(','):
-                i, v = e.split(':', 2)
+                p = e.split(':', 2)
+                if len(p) != 2:
+                    raise ValueError('malformed sparsevec literal')
+                i, v = p
                 indices.append(int(i) - 1)
                 values.append(float(v))
         return cls._from_parts(int(dim), indices, values)
