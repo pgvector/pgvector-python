@@ -5,6 +5,7 @@
 - Fixed error with `Bit` constructor and empty strings
 - Fixed equality for `HalfVector` with signed zeros
 - Fixed error with `bulk_update` method for Peewee
+- Dropped support for Python < 3.11
 
 ## 0.5.1 (2026-10-08)
 
