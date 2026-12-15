@@ -54,8 +54,7 @@ class TestSparseVector:
         if np is None:
             pytest.skip('NumPy required')
 
-        # TODO raise ValueError in 0.6.0
-        with pytest.raises(TypeError):
+        with pytest.raises(ValueError, match='expected ndim to be 1'):
             SparseVector(np.array([[1, 2], [3, 4]]))
 
     def test_init_dict(self) -> None:
