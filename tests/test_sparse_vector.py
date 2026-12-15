@@ -248,6 +248,10 @@ class TestSparseVector:
         with pytest.raises(ValueError, match='invalid length'):
             SparseVector.from_binary(struct.pack('>iii2ifff', 2, 2, 0, 0, 1, 1, 2, 3))
 
+    def test_from_binary_negative_dimensions(self) -> None:
+        with pytest.raises(ValueError, match='negative dimensions'):
+            SparseVector.from_binary(struct.pack('>iii', -1, 0, 0))
+
     def test_from_binary_negative_nnz(self) -> None:
         with pytest.raises(ValueError, match='invalid length'):
             SparseVector.from_binary(struct.pack('>iii', 0, -1, 0))
