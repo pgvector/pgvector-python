@@ -178,6 +178,9 @@ class SparseVector:
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> SparseVector:
+        if len(value) < 12:
+            raise ValueError('invalid length')
+
         dim, nnz, unused = unpack_from('>iii', value)
 
         if len(value) != 12 + 8 * nnz:

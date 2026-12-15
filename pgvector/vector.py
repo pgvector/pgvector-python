@@ -66,6 +66,9 @@ class Vector:
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> Vector:
+        if len(value) < 4:
+            raise ValueError('invalid length')
+
         dim, unused = struct.unpack_from('>hh', value)
         data = memoryview(value)[4:]
 

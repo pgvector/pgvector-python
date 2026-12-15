@@ -237,8 +237,7 @@ class TestSparseVector:
         assert SparseVector.from_binary(data) == SparseVector([1.5, 0, 2, 0, 3, 0])
 
     def test_from_binary_zero_length(self) -> None:
-        # TODO change to ValueError('invalid length') in 0.6.0
-        with pytest.raises(struct.error, match='unpack_from requires a buffer of at least 12 bytes'):
+        with pytest.raises(ValueError, match='invalid length'):
             SparseVector.from_binary(b'')
 
     def test_from_binary_missing_data(self) -> None:
