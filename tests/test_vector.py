@@ -100,6 +100,10 @@ class TestVector:
     def test_to_binary(self) -> None:
         assert Vector([1.5, 2, 3]).to_binary() == struct.pack('>hh3f', 3, 0, 1.5, 2, 3)
 
+    def test_to_binary_high_dimensions(self) -> None:
+        with pytest.raises(struct.error):
+            Vector([1]*32768).to_binary()
+
     def test_from_text(self) -> None:
         assert Vector.from_text('[1.5,2,3]') == Vector([1.5, 2, 3])
 

@@ -57,8 +57,7 @@ class Vector:
         else:
             value = array('f', self._value)
             value.byteswap()
-        # TODO change to >hh in 0.6.0
-        return struct.pack('>HH', len(value), 0) + memoryview(value)
+        return struct.pack('>hh', len(value), 0) + memoryview(value)
 
     @classmethod
     def from_text(cls, value: str, /) -> Vector:
