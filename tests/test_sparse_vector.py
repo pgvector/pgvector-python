@@ -235,6 +235,11 @@ class TestSparseVector:
         data = struct.pack('>iii3i3f', 6, 3, 0, 0, 2, 4, 1.5, 2, 3)
         assert SparseVector.from_binary(data) == SparseVector([1.5, 0, 2, 0, 3, 0])
 
+    def test_from_binary_memoryview(self) -> None:
+        value = SparseVector([1, 0, 2])
+        data = memoryview(value.to_binary()).cast('H')
+        assert SparseVector.from_binary(data) == value
+
     def test_from_binary_zero_length(self) -> None:
         with pytest.raises(ValueError, match='invalid length'):
             SparseVector.from_binary(b'')
