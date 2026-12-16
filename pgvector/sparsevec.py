@@ -102,7 +102,7 @@ class SparseVector:
 
         elements = []
         for i, v in d.items():
-            # TODO check indices are int in 0.6.0
+            # TODO check indices are int in 0.6.0 (or check for duplicates)
             i = int(i)
             v = float(v)
             if i < 0 or i >= dim:
