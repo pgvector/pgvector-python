@@ -201,6 +201,21 @@ class TestPeewee:
         Item.get_or_create(embedding=Vector([4, 5, 6]))  # type: ignore
         Item.get_or_create(embedding=Item.embedding.to_value([7, 8, 9]))  # type: ignore
 
+    def test_bulk_update(self) -> None:
+        create_items()
+        item = Item.get_by_id(1)
+        item.embedding = [4, 5, 6]
+        item.half_embedding = [4, 5, 6]
+        item.binary_embedding = '010'
+        item.sparse_embedding = SparseVector([4, 5, 6])
+        Item.bulk_update([item], fields=[Item.embedding, Item.half_embedding, Item.binary_embedding, Item.sparse_embedding])  # type: ignore
+
+        item = Item.get_by_id(1)
+        assert item.embedding == [4, 5, 6]
+        assert item.half_embedding == [4, 5, 6]
+        assert item.binary_embedding == '010'
+        assert item.sparse_embedding == SparseVector([4, 5, 6])
+
     def test_vector_array(self) -> None:
         from playhouse.postgres_ext import PostgresqlExtDatabase, ArrayField
 

@@ -59,6 +59,7 @@ class HalfVector:
         else:
             value = array('H', self._value)
             value.byteswap()
+        # TODO change to >hh in 0.6.0
         return struct.pack('>HH', len(value), 0) + memoryview(value)
 
     @classmethod
@@ -67,7 +68,10 @@ class HalfVector:
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> HalfVector:
-        dim, unused = struct.unpack_from('>HH', value)
+        if len(value) < 4:
+            raise ValueError('invalid length')
+
+        dim, unused = struct.unpack_from('>hh', value)
         data = memoryview(value)[4:]
 
         if len(data) != 2 * dim:
@@ -87,6 +91,12 @@ class HalfVector:
 
     @classmethod
     def _from_text(cls, value: str, /) -> list[float]:
+        if len(value) < 2 or value[0] != '[' or value[-1] != ']':
+            raise ValueError('malformed halfvec literal')
+
+        if len(value) == 2:
+            return []
+
         return [float(v) for v in value[1:-1].split(',')]
 
     @classmethod

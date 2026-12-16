@@ -1,4 +1,4 @@
-from peewee import Expression, Field
+from peewee import Cast, Expression, Field
 from typing import Any
 
 
@@ -11,6 +11,9 @@ class FixedBitField(Field):
 
     def get_modifiers(self) -> list[int] | None:
         return [self.max_length] if self.max_length else None
+
+    def case_value(self, value: Any) -> Any:
+        return Cast(self.to_value(value), 'varbit')
 
     def _distance(self, op: str, vector: object, /) -> Expression:
         return Expression(lhs=self, op=op, rhs=self.to_value(vector))

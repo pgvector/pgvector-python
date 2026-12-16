@@ -1,7 +1,8 @@
 from __future__ import annotations
+from itertools import pairwise
 from struct import pack, unpack_from
 from typing import TYPE_CHECKING, Final, cast, overload
-from ._utils import is_sparse_array, ndarray
+from ._utils import is_ndarray, is_sparse_array, ndarray
 
 if TYPE_CHECKING:
     import numpy as np
@@ -95,14 +96,14 @@ class SparseVector:
         return pack(f'>iii{nnz}i{nnz}f', self._dim, nnz, 0, *self._indices, *self._values)
 
     def _from_dict(self, d: dict[int, float], dim: int) -> None:
+        # TODO check indices are int in 0.6.0
         elements = [(i, v) for i, v in d.items() if v != 0]
         elements.sort()
 
         self._dim = int(dim)
         self._indices = [int(v[0]) for v in elements]
         self._values = [float(v[1]) for v in elements]
-        # TODO uncomment in 0.6.0
-        # self._validate()
+        self._validate()
 
     def _from_sparse(self, arr: sparray | spmatrix, /) -> None:
         value: coo_array | coo_matrix = arr.tocoo(copy=False)  # type: ignore
@@ -136,6 +137,9 @@ class SparseVector:
         self._values = [float(v[1]) for v in elements]
 
     def _from_dense(self, value: list[float] | ndarray, /) -> None:
+        if is_ndarray(value) and value.ndim != 1:  # type: ignore
+            raise ValueError('expected ndim to be 1')
+
         self._dim = len(value)
         self._indices = []
         self._values = []
@@ -147,31 +151,48 @@ class SparseVector:
 
     def _validate(self) -> None:
         if self._dim < 0:
-            raise ValueError('sparsevec cannot have negative dimensions')
+            raise ValueError('negative dimensions')
 
         if any(i < 0 or i >= self._dim for i in self._indices):
-            raise ValueError('sparsevec index out of bounds')
+            raise ValueError('index out of bounds')
 
-    def _validate_sorted(self) -> None:
-        for i in range(len(self._indices) - 1):
-            if self._indices[i] >= self._indices[i + 1]:
-                raise ValueError('sparsevec indices must be in ascending order')
+    def _validate_parts(self) -> None:
+        for i, j in pairwise(self._indices):
+            if i == j:
+                raise ValueError('duplicate index')
+            if i > j:
+                raise ValueError('index out of order')
+
+        if 0 in self._values:
+            raise ValueError('zero value')
 
     @classmethod
     def from_text(cls, value: str, /) -> SparseVector:
-        elements, dim = value.split('/', 2)
+        parts = value.split('/', 2)
+
+        if len(parts) != 2 or len(parts[0]) < 2 or parts[0][0] != '{' or parts[0][-1] != '}':
+            raise ValueError('malformed sparsevec literal')
+
+        elements, dim = parts
+
         indices: list[int] = []
         values: list[float] = []
         # split on empty string returns single element list
         if len(elements) > 2:
             for e in elements[1:-1].split(','):
-                i, v = e.split(':', 2)
+                p = e.split(':', 2)
+                if len(p) != 2:
+                    raise ValueError('malformed sparsevec literal')
+                i, v = p
                 indices.append(int(i) - 1)
                 values.append(float(v))
         return cls._from_parts(int(dim), indices, values)
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> SparseVector:
+        if len(value) < 12:
+            raise ValueError('invalid length')
+
         dim, nnz, unused = unpack_from('>iii', value)
 
         if len(value) != 12 + 8 * nnz:
@@ -190,9 +211,8 @@ class SparseVector:
         vec._dim = dim
         vec._indices = indices
         vec._values = values
-        # TODO uncomment in 0.6.0
-        # vec._validate()
-        # vec._validate_sorted()
+        vec._validate()
+        vec._validate_parts()
         return vec
 
     @classmethod

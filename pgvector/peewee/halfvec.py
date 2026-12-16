@@ -1,4 +1,4 @@
-from peewee import Expression, Field
+from peewee import Cast, Expression, Field
 from typing import Any
 from .. import HalfVector
 
@@ -18,6 +18,9 @@ class HalfVectorField(Field):
 
     def python_value(self, value: Any) -> list[float] | None:
         return HalfVector._from_db(value)
+
+    def case_value(self, value: Any) -> Any:
+        return Cast(self.to_value(value), 'halfvec')
 
     def _distance(self, op: str, vector: object, /) -> Expression:
         return Expression(lhs=self, op=op, rhs=self.to_value(vector))
