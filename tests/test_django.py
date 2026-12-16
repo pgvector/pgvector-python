@@ -362,6 +362,16 @@ class TestDjango:
         assert form.save()
         assert Item.objects.get(pk=1).embedding == [4, 5, 6]
 
+    def test_vector_form_unchanged(self) -> None:
+        Item(id=1, embedding=[1, 2, 3]).save()
+        item = Item.objects.get(pk=1)
+        form = VectorForm(instance=item, data={'embedding': '[1.0, 2.0, 3.0]'})
+        assert not form.has_changed()
+        form = VectorForm(instance=item, data={'embedding': '[1,2,3]'})
+        assert not form.has_changed()
+        form = VectorForm(instance=item, data={'embedding': '[1, 2, 4]'})
+        assert form.has_changed()
+
     def test_vector_form_save_missing(self) -> None:
         Item(id=1).save()
         item = Item.objects.get(pk=1)
@@ -389,6 +399,14 @@ class TestDjango:
         assert form.is_valid()
         assert form.save()
         assert Item.objects.get(pk=1).half_embedding == [4, 5, 6]
+
+    def test_halfvec_form_unchanged(self) -> None:
+        Item(id=1, half_embedding=[1, 2, 3]).save()
+        item = Item.objects.get(pk=1)
+        form = HalfVectorForm(instance=item, data={'half_embedding': '[1.0, 2.0, 3.0]'})
+        assert not form.has_changed()
+        form = HalfVectorForm(instance=item, data={'half_embedding': '[1, 2, 4]'})
+        assert form.has_changed()
 
     def test_halfvec_form_save_missing(self) -> None:
         Item(id=1).save()
@@ -445,6 +463,14 @@ class TestDjango:
         assert form.is_valid()
         assert form.save()
         assert Item.objects.get(pk=1).sparse_embedding == SparseVector([4, 5, 6])
+
+    def test_sparsevec_form_unchanged(self) -> None:
+        Item(id=1, sparse_embedding=[1, 2, 3]).save()
+        item = Item.objects.get(pk=1)
+        form = SparseVectorForm(instance=item, data={'sparse_embedding': '{1:1.0,2:2.0,3:3.0}/3'})
+        assert not form.has_changed()
+        form = SparseVectorForm(instance=item, data={'sparse_embedding': '{1:1,2:2,3:4}/3'})
+        assert form.has_changed()
 
     def test_sparesevec_form_save_missing(self) -> None:
         Item(id=1).save()
