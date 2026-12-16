@@ -137,14 +137,14 @@ class SparseVector:
         else:
             indices = value.col.tolist()
 
-        elements = [(i, v) for i, v in zip(indices, value.data) if v != 0]
+        elements = [(i, float(v)) for i, v in zip(indices, value.data) if float(v) != 0]
 
         # has_canonical_format added in scipy 1.12+
         if not hasattr(value, 'has_canonical_format') or not value.has_canonical_format:
             elements.sort()
 
         self._indices = [v[0] for v in elements]
-        self._values = [float(v[1]) for v in elements]
+        self._values = [v[1] for v in elements]
 
     def _from_dense(self, value: list[float] | ndarray, /) -> None:
         if is_ndarray(value) and value.ndim != 1:  # type: ignore
