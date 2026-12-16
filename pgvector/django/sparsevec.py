@@ -28,6 +28,8 @@ class SparseVectorField(Field):
         return SparseVector._from_db(value)
 
     def to_python(self, value: Any) -> SparseVector | None:
+        if isinstance(value, list):
+            return SparseVector(value)
         return SparseVector._from_db(value)
 
     def get_prep_value(self, value: Any) -> str | None:
