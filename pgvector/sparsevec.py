@@ -96,14 +96,24 @@ class SparseVector:
         return pack(f'>iii{nnz}i{nnz}f', self._dim, nnz, 0, *self._indices, *self._values)
 
     def _from_dict(self, d: dict[int, float], dim: int) -> None:
-        # TODO check indices are int in 0.6.0
-        elements = [(i, v) for i, v in d.items() if v != 0]
+        dim = int(dim)
+        if dim < 0:
+            raise ValueError('negative dimensions')
+
+        elements = []
+        for i, v in d.items():
+            # TODO check indices are int in 0.6.0
+            i = int(i)
+            v = float(v)
+            if i < 0 or i >= dim:
+                raise ValueError('index out of bounds')
+            if v != 0:
+                elements.append((i, v))
         elements.sort()
 
-        self._dim = int(dim)
-        self._indices = [int(v[0]) for v in elements]
-        self._values = [float(v[1]) for v in elements]
-        self._validate()
+        self._dim = dim
+        self._indices = [v[0] for v in elements]
+        self._values = [v[1] for v in elements]
 
     def _from_sparse(self, arr: sparray | spmatrix, /) -> None:
         value: coo_array | coo_matrix = arr.tocoo(copy=False)  # type: ignore
@@ -156,7 +166,6 @@ class SparseVector:
         if any(i < 0 or i >= self._dim for i in self._indices):
             raise ValueError('index out of bounds')
 
-    def _validate_parts(self) -> None:
         for i, j in pairwise(self._indices):
             if i == j:
                 raise ValueError('duplicate index')
@@ -212,7 +221,6 @@ class SparseVector:
         vec._indices = indices
         vec._values = values
         vec._validate()
-        vec._validate_parts()
         return vec
 
     @classmethod

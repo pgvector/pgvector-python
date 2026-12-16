@@ -67,11 +67,11 @@ class TestSparseVector:
 
     def test_init_dict_negative_index(self) -> None:
         with pytest.raises(ValueError, match='index out of bounds'):
-            SparseVector({-1: 1}, 3)
+            SparseVector({-1: 0}, 3)
 
     def test_init_dict_higher_index(self) -> None:
         with pytest.raises(ValueError, match='index out of bounds'):
-            SparseVector({3: 1}, 3)
+            SparseVector({3: 0}, 3)
 
     def test_init_dict_non_int_index(self) -> None:
         # TODO raise ValueError('sparsevec index must be int/expected dict[int, float]') in 0.6.0
