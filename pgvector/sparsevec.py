@@ -97,8 +97,7 @@ class SparseVector:
 
     def _from_dict(self, d: dict[int, float], dim: int) -> None:
         dim = int(dim)
-        if dim < 0:
-            raise ValueError('negative dimensions')
+        self._validate_dim(dim)
 
         elements = []
         for i, v in d.items():
@@ -160,8 +159,7 @@ class SparseVector:
                 self._values.append(v)
 
     def _validate(self) -> None:
-        if self._dim < 0:
-            raise ValueError('negative dimensions')
+        self._validate_dim(self._dim)
 
         if any(i < 0 or i >= self._dim for i in self._indices):
             raise ValueError('index out of bounds')
@@ -174,6 +172,10 @@ class SparseVector:
 
         if 0 in self._values:
             raise ValueError('zero value')
+
+    def _validate_dim(self, dim: int) -> None:
+        if dim < 0:
+            raise ValueError('negative dimensions')
 
     @classmethod
     def from_text(cls, value: str, /) -> SparseVector:
