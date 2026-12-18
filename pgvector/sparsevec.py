@@ -113,6 +113,7 @@ class SparseVector:
         self._dim = dim
         self._indices = [v[0] for v in elements]
         self._values = [v[1] for v in elements]
+        self._validate()
 
     def _from_sparse(self, arr: sparray | spmatrix, /) -> None:
         value: coo_array | coo_matrix = arr.tocoo(copy=False)  # type: ignore
