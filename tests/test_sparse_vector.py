@@ -85,6 +85,10 @@ class TestSparseVector:
         with pytest.raises(ValueError, match='could not convert string to float'):
             SparseVector({0: 'a'}, 1)  # type: ignore
 
+    def test_init_dict_duplicate_index(self) -> None:
+        with pytest.raises(ValueError, match='duplicate index'):
+            SparseVector({0: 1, '0': 2}, 3)  # type: ignore
+
     def test_init_dict_negative_dimensions(self) -> None:
         with pytest.raises(ValueError, match='negative dimensions'):
             SparseVector({}, -1)
