@@ -10,6 +10,17 @@ except ImportError:
 
 
 class TestSparseVector:
+    def test_init_without_sparray(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        if sparse is None:
+            pytest.skip('SciPy required')
+
+        # SciPy 1.10 has sparse arrays but does not expose the sparray base class
+        monkeypatch.delattr(sparse, 'sparray', raising=False)
+        expected = SparseVector([1, 0, 2])
+        assert SparseVector({0: 1, 2: 2}, 3) == expected
+        assert SparseVector(sparse.csr_matrix([[1, 0, 2]])) == expected
+        assert SparseVector(sparse.csr_array([[1, 0, 2]])) == expected
+
     def test_init_list(self) -> None:
         vec = SparseVector([1, 0, 2, 0, 3, 0])
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
