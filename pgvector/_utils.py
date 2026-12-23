@@ -19,5 +19,5 @@ def is_ndarray(value: object, /) -> bool:
 
 def is_sparse_array(value: object, /) -> bool:
     if (sparse := sys.modules.get('scipy.sparse')):
-        return isinstance(value, (sparse.sparray, sparse.spmatrix))
+        return bool(sparse.issparse(value))
     return False
