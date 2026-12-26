@@ -101,7 +101,7 @@ class SparseVector:
 
         elements = []
         for i, v in d.items():
-            # TODO check indices are int in 0.6.0 (or check for duplicates)
+            # TODO check indices are int in 0.6.0
             i = int(i)
             v = float(v)
             if i < 0 or i >= dim:
@@ -112,6 +112,8 @@ class SparseVector:
 
         self._dim = dim
         self._indices = [v[0] for v in elements]
+        # Distinct dictionary keys can become the same index after int().
+        self._validate_index_order()
         self._values = [v[1] for v in elements]
 
     def _from_sparse(self, arr: sparray | spmatrix, /) -> None:
@@ -164,14 +166,17 @@ class SparseVector:
         if any(i < 0 or i >= self._dim for i in self._indices):
             raise ValueError('index out of bounds')
 
+        self._validate_index_order()
+
+        if 0 in self._values:
+            raise ValueError('zero value')
+
+    def _validate_index_order(self) -> None:
         for i, j in pairwise(self._indices):
             if i == j:
                 raise ValueError('duplicate index')
             if i > j:
                 raise ValueError('index out of order')
-
-        if 0 in self._values:
-            raise ValueError('zero value')
 
     def _validate_dim(self, dim: int) -> None:
         if dim < 0:
