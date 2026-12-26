@@ -77,6 +77,16 @@ class TestSparseVector:
         # TODO raise ValueError('sparsevec index must be int/expected dict[int, float]') in 0.6.0
         assert SparseVector({'0': 1}, 1) == SparseVector({0: 1}, 1)  # type: ignore
 
+    def test_init_dict_duplicate_index(self) -> None:
+        with pytest.raises(ValueError, match='duplicate index'):
+            SparseVector({'1': 5, 0: 1, 1: 2}, 3)  # type: ignore
+
+    def test_init_dict_distinct_indices(self) -> None:
+        vec = SparseVector({'2': 5, 0: 1, 1: 0}, 3)  # type: ignore
+        assert vec.indices() == [0, 2]
+        assert SparseVector.from_text(vec.to_text()) == vec
+        assert SparseVector.from_binary(vec.to_binary()) == vec
+
     def test_init_dict_non_number_index(self) -> None:
         with pytest.raises(ValueError, match='invalid literal for int'):
             SparseVector({'a': 1}, 1)  # type: ignore
