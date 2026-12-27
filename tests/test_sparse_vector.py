@@ -178,6 +178,15 @@ class TestSparseVector:
     def test_values(self) -> None:
         assert SparseVector([1, 0, 2, 0, 3, 0]).values() == [1, 2, 3]
 
+    def test_editing_coordinates_does_not_change_vector(self) -> None:
+        vec = SparseVector([3, 0, 1])
+        vec.values().sort()
+        vec.indices().append(1)
+
+        assert vec.indices() == [0, 2]
+        assert vec.to_list() == [3, 0, 1]
+        assert SparseVector.from_binary(vec.to_binary()) == vec
+
     def test_to_coo(self) -> None:
         if np is None or sparse is None:
             pytest.skip('NumPy and SciPy required')
