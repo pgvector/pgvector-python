@@ -9,6 +9,10 @@ if TYPE_CHECKING:
     from scipy.sparse import sparray, spmatrix, coo_array, coo_matrix
 
 
+# Magnitudes up to half the smallest float32 subnormal round to zero (ties to even)
+_FLOAT32_ZERO_CUTOFF: Final[float] = 2.0 ** -150
+
+
 class Sentinel:
     pass
 
@@ -106,8 +110,9 @@ class SparseVector:
             v = float(v)
             if i < 0 or i >= dim:
                 raise ValueError('index out of bounds')
-            if v != 0:
-                elements.append((i, v))
+            if abs(v) <= _FLOAT32_ZERO_CUTOFF:
+                continue
+            elements.append((i, v))
         elements.sort()
 
         self._dim = dim
@@ -136,7 +141,11 @@ class SparseVector:
         else:
             indices = value.col.tolist()
 
-        elements = [(i, float(v)) for i, v in zip(indices, value.data) if float(v) != 0]
+        elements = []
+        for i, v in zip(indices, map(float, value.data)):
+            if abs(v) <= _FLOAT32_ZERO_CUTOFF:
+                continue
+            elements.append((i, v))
 
         # has_canonical_format added in scipy 1.12+
         if not hasattr(value, 'has_canonical_format') or not value.has_canonical_format:
@@ -152,11 +161,11 @@ class SparseVector:
         self._dim = len(value)
         self._indices = []
         self._values = []
-        for i, v in enumerate(value):
-            v = float(v)
-            if v != 0:
-                self._indices.append(i)
-                self._values.append(v)
+        for i, v in enumerate(map(float, value)):
+            if abs(v) <= _FLOAT32_ZERO_CUTOFF:
+                continue
+            self._indices.append(i)
+            self._values.append(v)
 
     def _validate(self) -> None:
         self._validate_dim(self._dim)
@@ -196,7 +205,8 @@ class SparseVector:
                     raise ValueError('malformed sparsevec literal')
                 i, v = p
                 indices.append(int(i) - 1)
-                values.append(float(v))
+                val = float(v)
+                values.append(0.0 if abs(val) <= _FLOAT32_ZERO_CUTOFF else val)
         return cls._from_parts(int(dim), indices, values)
 
     @classmethod
