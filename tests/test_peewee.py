@@ -53,6 +53,16 @@ class TestPeewee:
         assert [v.id for v in items] == [1, 3, 2]
         assert [v.distance for v in items] == [0, 1, sqrt(3)]
 
+    def test_distance_between_columns(self) -> None:
+        create_items()
+        other = Item.alias()
+        distances = Item.select(
+            Item.embedding.l2_distance(other.embedding),
+            Item.half_embedding.l2_distance(other.half_embedding),
+            Item.sparse_embedding.l2_distance(other.sparse_embedding),
+        ).from_(Item, other).where(Item.id == 1, other.id == 3)
+        assert distances.tuples().get() == (1.0, 1.0, 1.0)
+
     def test_vector_max_inner_product(self) -> None:
         create_items()
         distance = Item.embedding.max_inner_product([1, 1, 1])
