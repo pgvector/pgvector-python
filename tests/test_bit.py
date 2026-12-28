@@ -149,3 +149,13 @@ class TestBit:
     def test_from_binary_negative_length(self) -> None:
         with pytest.raises(ValueError, match='invalid length'):
             Bit.from_binary(struct.pack('>i', -1))
+
+    def test_from_binary_unused_bits(self) -> None:
+        value = Bit.from_binary(struct.pack('>iB', 3, 0b10111111))
+        assert value == Bit('101')
+        assert value.to_binary() == struct.pack('>iB', 3, 0b10100000)
+
+    def test_from_binary_unused_bits_multi_byte(self) -> None:
+        value = Bit.from_binary(struct.pack('>iBB', 10, 0b10101010, 0b11111111))
+        assert value == Bit('1010101011')
+        assert value.to_binary() == struct.pack('>iBB', 10, 0b10101010, 0b11000000)

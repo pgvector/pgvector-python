@@ -94,6 +94,12 @@ class Bit:
         if length < 0 or len(data) != (length + 7) // 8:
             raise ValueError('invalid length')
 
+        # clear unused bits in the last byte, as PostgreSQL does
+        remainder = length % 8
+        if remainder != 0:
+            mask = (0xFF << (8 - remainder)) & 0xFF
+            data = data[:-1] + bytes([data[-1] & mask])
+
         bit = cls.__new__(cls)
         bit._length = length
         bit._data = data
