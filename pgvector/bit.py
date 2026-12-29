@@ -73,7 +73,10 @@ class Bit:
         return np.unpackbits(np.frombuffer(self._data, dtype=np.uint8), count=self._length).astype(bool)
 
     def to_text(self) -> str:
-        return ''.join(format(v, '08b') for v in self._data)[:self._length]
+        # Format all bytes together, preserving leading zeros before removing
+        # the padding on the right of a partial final byte.
+        value = int.from_bytes(self._data, byteorder='big')
+        return format(value, f'0{len(self._data) * 8}b')[:self._length]
 
     def to_binary(self) -> bytes:
         return pack('>i', self._length) + self._data

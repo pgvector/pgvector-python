@@ -118,6 +118,12 @@ class TestBit:
     def test_to_text(self) -> None:
         assert Bit('101').to_text() == '101'
 
+    @pytest.mark.parametrize('length', range(8))
+    def test_to_text_leading_zeros_and_padding(self, length: int) -> None:
+        bits = '0000000000000101' + '1011010'[:length]
+        assert Bit.from_binary(Bit(bits).to_binary()).to_text() == bits
+        assert Bit('0' * len(bits)).to_text() == '0' * len(bits)
+
     def test_to_binary(self) -> None:
         assert Bit('101').to_binary() == struct.pack('>iB', 3, 5 << 5)
 
