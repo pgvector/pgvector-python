@@ -42,6 +42,23 @@ class TestSparseVector:
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
         assert vec.indices() == [0, 2, 4]
 
+    @pytest.mark.parametrize('dtype', ['float16', 'float32', '>f8', 'int32', 'uint64', 'bool'])
+    def test_init_strided_ndarray(self, dtype: str) -> None:
+        if np is None:
+            pytest.skip('NumPy required')
+
+        arr = np.array([0, 1, 0, 2, 0, 3], dtype=dtype)[::-1]
+        vec = SparseVector(arr)
+        assert vec == SparseVector(arr.tolist())
+        assert vec.indices() == [0, 2, 4]
+        assert all(type(v) is float for v in vec.values())
+
+    def test_init_ndarray_converts_before_filtering_strings(self) -> None:
+        if np is None:
+            pytest.skip('NumPy required')
+
+        assert SparseVector(np.array(['0', '1.5', '-0.0'])) == SparseVector([0, 1.5, 0])
+
     def test_init_ndarray_str(self) -> None:
         if np is None:
             pytest.skip('NumPy required')

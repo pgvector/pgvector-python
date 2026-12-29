@@ -146,8 +146,21 @@ class SparseVector:
         self._values = [v[1] for v in elements]
 
     def _from_dense(self, value: list[float] | ndarray, /) -> None:
-        if is_ndarray(value) and value.ndim != 1:  # type: ignore
-            raise ValueError('expected ndim to be 1')
+        if is_ndarray(value):
+            import numpy as np
+
+            arr = cast('ndarray', value)
+            if arr.ndim != 1:
+                raise ValueError('expected ndim to be 1')
+
+            # For ordinary numeric arrays, skip zeros before boxing Python scalars.
+            # Keep float() conversion for subclasses and nonstandard dtypes.
+            if type(arr) is np.ndarray and arr.dtype.kind in 'biuf' and arr.itemsize <= 8:
+                indices = arr.nonzero()[0]
+                self._dim = len(arr)
+                self._indices = indices.tolist()
+                self._values = arr[indices].astype(float, copy=False).tolist()
+                return
 
         self._dim = len(value)
         self._indices = []
