@@ -168,6 +168,17 @@ class TestSqlalchemy:
         )
         hnsw_index.create(engine)
 
+    def test_query_with_vector_columns(self, engine: Engine) -> None:
+        create_items()
+
+        with Session(engine) as session:
+            rows = session.query(Item, Item.embedding, Item.half_embedding, Item.sparse_embedding).order_by(Item.id).all()
+            assert len(rows) == 3
+            item, embedding, half_embedding, sparse_embedding = rows[0]
+            assert embedding == item.embedding
+            assert half_embedding == item.half_embedding
+            assert sparse_embedding == item.sparse_embedding
+
     def test_orm(self, engine: Engine) -> None:
         item = Item(embedding=[1.5, 2, 3])
         item2 = Item(embedding=[4, 5, 6])
