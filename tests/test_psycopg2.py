@@ -94,6 +94,20 @@ class TestPsycopg2:
         res = cur.fetchone()
         assert res == ([SparseVector([1.5, 2, 3]), SparseVector([4.5, 5, 6])],)
 
+    def test_array_types_with_shadowed_names(self) -> None:
+        conn = psycopg2.connect(dbname='pgvector_python_test')
+        try:
+            cur = conn.cursor()
+            cur.execute('CREATE TEMP TABLE _vector (id integer)')
+            cur.execute('CREATE TEMP TABLE _halfvec (id integer)')
+            cur.execute('CREATE TEMP TABLE _sparsevec (id integer)')
+            register_vector(cur)
+
+            cur.execute("SELECT ARRAY['[1,2]'::vector], ARRAY['[1,2]'::halfvec], ARRAY['{1:1}/2'::sparsevec]")
+            assert cur.fetchone() == ([Vector([1, 2])], [HalfVector([1, 2])], [SparseVector([1, 0])])
+        finally:
+            conn.close()
+
     def test_cursor_factory(self) -> None:
         for cursor_factory in [DictCursor, RealDictCursor, NamedTupleCursor]:
             conn = psycopg2.connect(dbname='pgvector_python_test')
