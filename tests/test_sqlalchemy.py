@@ -303,6 +303,12 @@ class TestSqlalchemy:
             item = session.get_one(Item, 1)
             assert item.binary_embedding == '101'
 
+    def test_bit_cast_cache(self, engine: Engine) -> None:
+        with Session(engine) as session:
+            assert session.scalar(select(func.cast(literal('10111'), BIT(3)))) == '101'
+            assert session.scalar(select(func.cast(literal('10111'), BIT(5)))) == '10111'
+            assert session.scalar(select(func.cast(literal('101'), BIT(5, varying=True)))) == '101'
+
     def test_bit_hamming_distance(self, engine: Engine) -> None:
         create_items()
         with Session(engine) as session:
