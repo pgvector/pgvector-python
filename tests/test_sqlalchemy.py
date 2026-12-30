@@ -59,9 +59,8 @@ def asyncpg_connect(dbapi_connection: Any, connection_record: Any) -> None:
 
 engines = [psycopg_engine, psycopg_type_engine, psycopg2_engine, psycopg2_type_engine, pg8000_engine]
 array_engines = [psycopg_type_engine, psycopg2_type_engine]
-# TODO support asyncpg_type_engine
-async_engines = [psycopg_async_engine, psycopg_async_type_engine, asyncpg_engine]
-async_array_engines = [psycopg_async_type_engine, asyncpg_engine]
+async_engines = [psycopg_async_engine, psycopg_async_type_engine, asyncpg_engine, asyncpg_type_engine]
+async_array_engines = [psycopg_async_type_engine, asyncpg_engine, asyncpg_type_engine]
 
 setup_engine = engines[0]
 with Session(setup_engine) as session:
@@ -640,7 +639,7 @@ class TestSqlalchemyAsync:
                 embedding: Any
                 if sqlalchemy_version >= 2.1:
                     embedding = postgresql.BitString('101')  # type: ignore
-                elif engine == asyncpg_engine:
+                elif engine in (asyncpg_engine, asyncpg_type_engine):
                     # typing issue
                     # https://github.com/MagicStack/py-pgproto/pull/32
                     embedding = asyncpg.BitString('101')  # type: ignore
@@ -650,7 +649,7 @@ class TestSqlalchemyAsync:
                 item = await session.get_one(Item, 1)
                 assert item.binary_embedding == embedding
 
-                if engine == asyncpg_engine:
+                if engine in (asyncpg_engine, asyncpg_type_engine):
                     session.add(Item(id=2, binary_embedding='101'))
                     item = await session.get_one(Item, 2)
                     assert item.binary_embedding == embedding
