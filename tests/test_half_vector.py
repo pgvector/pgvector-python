@@ -61,7 +61,7 @@ class TestHalfVector:
             pytest.skip('NumPy required')
 
         with pytest.raises(ValueError) as error:
-            HalfVector(np.array([[1, 2], [3, 4]]))
+            HalfVector(np.array([[1, 2], [3, 4]]))  # type: ignore
         assert 'expected ndim to be 1' in str(error.value)
 
     def test_init_int(self) -> None:
