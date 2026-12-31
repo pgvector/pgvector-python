@@ -1,5 +1,6 @@
 from __future__ import annotations
 from itertools import pairwise
+from numbers import Integral
 from struct import pack, unpack_from
 from typing import TYPE_CHECKING, Final, cast, overload
 from ._utils import is_ndarray, is_sparse_array, ndarray
@@ -102,7 +103,9 @@ class SparseVector:
         elements = []
         for i, v in d.items():
             if not isinstance(i, int):
-                raise ValueError('index must be integer')
+                if not isinstance(i, Integral):
+                    raise ValueError('index must be integer')
+                i = int(i)
             v = float(v)
             if i < 0 or i >= dim:
                 raise ValueError('index out of bounds')

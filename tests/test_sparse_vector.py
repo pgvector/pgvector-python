@@ -73,6 +73,18 @@ class TestSparseVector:
         with pytest.raises(ValueError, match='index out of bounds'):
             SparseVector({3: 0}, 3)
 
+    def test_init_dict_numpy_indices(self) -> None:
+        if np is None:
+            pytest.skip('NumPy required')
+
+        vec = SparseVector({np.int64(2): 3, np.int32(0): 1}, 3)  # type: ignore
+        assert vec.to_list() == [1, 0, 3]
+        assert all(type(i) is int for i in vec.indices())
+
+    def test_init_dict_float_index(self) -> None:
+        with pytest.raises(ValueError, match='index must be integer'):
+            SparseVector({0.5: 1}, 1)  # type: ignore
+
     def test_init_dict_non_int_index(self) -> None:
         with pytest.raises(ValueError, match='index must be integer'):
             SparseVector({'0': 1}, 1)  # type: ignore
