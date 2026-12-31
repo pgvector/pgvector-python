@@ -114,6 +114,14 @@ class TestSparseVector:
         assert vec.to_list() == [0, 3, 0]
         assert vec.indices() == [1]
 
+    def test_init_coo_array_underflow(self) -> None:
+        if np is None or sparse is None:
+            pytest.skip('NumPy and SciPy required')
+
+        half = 2.0 ** -150
+        arr = sparse.coo_array(([half, half, half, -half], ([0, 1, 1, 2],)), shape=(3,))
+        assert SparseVector(arr) == SparseVector([0, 2 * half, 0])
+
     def test_init_coo_array_dimensions(self) -> None:
         if np is None or sparse is None:
             pytest.skip('NumPy and SciPy required')
@@ -231,6 +239,10 @@ class TestSparseVector:
         with pytest.raises(ValueError, match='zero value'):
             SparseVector.from_text('{2:0}/3')
 
+    def test_from_text_underflow(self) -> None:
+        with pytest.raises(ValueError, match='zero value'):
+            SparseVector.from_text('{2:1e-46}/3')
+
     def test_from_binary(self) -> None:
         data = struct.pack('>iii3i3f', 6, 3, 0, 0, 2, 4, 1.5, 2, 3)
         assert SparseVector.from_binary(data) == SparseVector([1.5, 0, 2, 0, 3, 0])
@@ -272,8 +284,19 @@ class TestSparseVector:
             SparseVector.from_binary(struct.pack('>iii1i1f', 3, 1, 0, 1, 0))
 
     def test_out_of_range(self) -> None:
-        # TODO make consistent with Vector
+        # TODO make overflow consistent with Vector
         assert SparseVector([4e38]) == SparseVector([4e38])
         assert SparseVector([-4e38]) == SparseVector([-4e38])
-        assert SparseVector([1e-46]) == SparseVector([1e-46])
-        assert SparseVector([-1e-46]) == SparseVector([-1e-46])
+        assert SparseVector([1e-46]) == SparseVector([0])
+        assert SparseVector([-1e-46]) == SparseVector([0])
+
+    def test_float32_underflow(self) -> None:
+        smallest = 2.0 ** -149
+        values = [smallest / 2, smallest, -smallest, -smallest / 2]
+        for vec in [SparseVector(values), SparseVector(dict(enumerate(values)), 4)]:
+            assert vec.indices() == [1, 2]
+            assert SparseVector.from_binary(vec.to_binary()) == vec
+            assert SparseVector.from_text(vec.to_text()) == vec
+
+        vec = SparseVector([smallest * 0.75])
+        assert SparseVector.from_binary(vec.to_binary()) == SparseVector([smallest])
