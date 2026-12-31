@@ -38,7 +38,7 @@ class TestSparseVector:
         if np is None:
             pytest.skip('NumPy required')
 
-        vec = SparseVector(np.array([1, 0, 2, 0, 3, 0]))
+        vec = SparseVector(np.array([1, 0, 2, 0, 3, 0], dtype=np.float32))
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
         assert vec.indices() == [0, 2, 4]
 
@@ -55,7 +55,7 @@ class TestSparseVector:
             pytest.skip('NumPy required')
 
         with pytest.raises(ValueError, match='expected ndim to be 1'):
-            SparseVector(np.array([[1, 2], [3, 4]]))
+            SparseVector(np.array([[1, 2], [3, 4]]))  # type: ignore
 
     def test_init_dict(self) -> None:
         vec = SparseVector({2: 2, 4: 3, 0: 1, 3: 0}, 6)
