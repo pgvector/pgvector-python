@@ -101,8 +101,8 @@ class SparseVector:
 
         elements = []
         for i, v in d.items():
-            # TODO check indices are int in 0.6.0 (or check for duplicates)
-            i = int(i)
+            if not isinstance(i, int):
+                raise ValueError('index must be integer')
             v = float(v)
             if i < 0 or i >= dim:
                 raise ValueError('index out of bounds')

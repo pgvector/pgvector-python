@@ -74,11 +74,11 @@ class TestSparseVector:
             SparseVector({3: 0}, 3)
 
     def test_init_dict_non_int_index(self) -> None:
-        # TODO raise ValueError('sparsevec index must be int/expected dict[int, float]') in 0.6.0
-        assert SparseVector({'0': 1}, 1) == SparseVector({0: 1}, 1)  # type: ignore
+        with pytest.raises(ValueError, match='index must be integer'):
+            SparseVector({'0': 1}, 1)  # type: ignore
 
     def test_init_dict_non_number_index(self) -> None:
-        with pytest.raises(ValueError, match='invalid literal for int'):
+        with pytest.raises(ValueError, match='index must be integer'):
             SparseVector({'a': 1}, 1)  # type: ignore
 
     def test_init_dict_non_number_value(self) -> None:
