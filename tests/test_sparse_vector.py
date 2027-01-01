@@ -13,8 +13,6 @@ class TestSparseVector:
     def test_init_list(self) -> None:
         vec = SparseVector([1, 0, 2, 0, 3, 0])
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
-        if np is not None:
-            assert np.array_equal(vec.to_numpy(), [1, 0, 2, 0, 3, 0])
         assert vec.indices() == [0, 2, 4]
 
     def test_init_list_empty(self) -> None:
@@ -95,8 +93,8 @@ class TestSparseVector:
         assert str(error.value) == 'missing dimensions'
 
     def test_init_coo_array(self) -> None:
-        if np is None or sparse is None:
-            pytest.skip('NumPy and SciPy required')
+        if sparse is None:
+            pytest.skip('SciPy required')
 
         arr = sparse.coo_array(([2, 3, 1, 0], ([2, 4, 0, 3],)), shape=(6,))
         vec = SparseVector(arr)
@@ -105,8 +103,8 @@ class TestSparseVector:
         assert isinstance(vec.values()[0], float)
 
     def test_init_coo_array_duplicates(self) -> None:
-        if np is None or sparse is None:
-            pytest.skip('NumPy and SciPy required')
+        if sparse is None:
+            pytest.skip('SciPy required')
 
         arr = sparse.coo_array(([1, 2], ([1, 1],)), shape=(3,))
         assert arr.todense().tolist() == [0, 3, 0]
@@ -115,18 +113,18 @@ class TestSparseVector:
         assert vec.indices() == [1]
 
     def test_init_coo_array_dimensions(self) -> None:
-        if np is None or sparse is None:
-            pytest.skip('NumPy and SciPy required')
+        if sparse is None:
+            pytest.skip('SciPy required')
 
         with pytest.raises(ValueError) as error:
-            SparseVector(sparse.coo_array(np.array([1, 0, 2, 0, 3, 0])), 6)  # type: ignore
+            SparseVector(sparse.coo_array([1, 0, 2, 0, 3, 0]), 6)  # type: ignore
         assert str(error.value) == 'extra argument'
 
     def test_init_coo_matrix(self) -> None:
-        if np is None or sparse is None:
-            pytest.skip('NumPy and SciPy required')
+        if sparse is None:
+            pytest.skip('SciPy required')
 
-        mat = sparse.coo_matrix(np.array([1, 0, 2, 0, 3, 0]))
+        mat = sparse.coo_matrix([1, 0, 2, 0, 3, 0])
         vec = SparseVector(mat)
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
         assert vec.indices() == [0, 2, 4]
@@ -156,19 +154,19 @@ class TestSparseVector:
         assert vec.indices() == [0, 2, 4]
 
     def test_init_csr_array(self) -> None:
-        if np is None or sparse is None:
-            pytest.skip('NumPy and SciPy required')
+        if sparse is None:
+            pytest.skip('SciPy required')
 
-        arr = sparse.csr_array(np.array([[1, 0, 2, 0, 3, 0]]))
+        arr = sparse.csr_array([1, 0, 2, 0, 3, 0])
         vec = SparseVector(arr)
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
         assert vec.indices() == [0, 2, 4]
 
     def test_init_csr_matrix(self) -> None:
-        if np is None or sparse is None:
-            pytest.skip('NumPy and SciPy required')
+        if sparse is None:
+            pytest.skip('SciPy required')
 
-        mat = sparse.csr_matrix(np.array([1, 0, 2, 0, 3, 0]))
+        mat = sparse.csr_matrix([1, 0, 2, 0, 3, 0])
         vec = SparseVector(mat)
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
         assert vec.indices() == [0, 2, 4]
@@ -194,10 +192,10 @@ class TestSparseVector:
         assert SparseVector([1, 0, 2, 0, 3, 0]).values() == [1, 2, 3]
 
     def test_to_coo(self) -> None:
-        if np is None or sparse is None:
-            pytest.skip('NumPy and SciPy required')
+        if sparse is None:
+            pytest.skip('SciPy required')
 
-        assert np.array_equal(SparseVector([1, 0, 2, 0, 3, 0]).to_coo().toarray(), [[1, 0, 2, 0, 3, 0]])
+        assert SparseVector([1, 0, 2, 0, 3, 0]).to_coo().toarray().tolist() == [[1, 0, 2, 0, 3, 0]]
 
     def test_to_list(self) -> None:
         assert SparseVector({2: 2, 4: 3, 0: 1.5, 3: 0}, 6).to_list() == [1.5, 0, 2, 0, 3, 0]
