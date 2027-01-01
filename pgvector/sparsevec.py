@@ -62,10 +62,10 @@ class SparseVector:
         return self._dim
 
     def indices(self) -> list[int]:
-        return self._indices
+        return self._indices.copy()
 
     def values(self) -> list[float]:
-        return self._values
+        return self._values.copy()
 
     def to_coo(self) -> coo_array:
         from scipy.sparse import coo_array
