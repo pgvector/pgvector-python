@@ -67,7 +67,7 @@ class HalfVector:
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> HalfVector:
-        value = memoryview(value)
+        value = memoryview(value).cast('B')
         if len(value) < 4:
             raise ValueError('invalid length')
 

@@ -85,7 +85,7 @@ class Bit:
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> Bit:
-        value = memoryview(value)
+        value = memoryview(value).cast('B')
         if len(value) < 4:
             raise ValueError('invalid length')
 

@@ -65,7 +65,7 @@ class Vector:
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> Vector:
-        value = memoryview(value)
+        value = memoryview(value).cast('B')
         if len(value) < 4:
             raise ValueError('invalid length')
 

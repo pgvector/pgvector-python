@@ -198,7 +198,7 @@ class SparseVector:
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> SparseVector:
-        value = memoryview(value)
+        value = memoryview(value).cast('B')
         if len(value) < 12:
             raise ValueError('invalid length')
 
