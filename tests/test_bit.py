@@ -116,7 +116,9 @@ class TestBit:
         assert arr.dtype == np.bool_
 
     def test_to_text(self) -> None:
-        assert Bit('101').to_text() == '101'
+        assert Bit([True, False, True]).to_text() == '101'
+        arr = random.choices([True, False], k=random.randint(0, 1024))
+        assert Bit(arr).to_text() == ''.join(['1' if v else '0' for v in arr])
 
     def test_to_binary(self) -> None:
         assert Bit('101').to_binary() == struct.pack('>iB', 3, 5 << 5)
