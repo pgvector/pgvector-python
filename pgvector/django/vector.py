@@ -48,7 +48,26 @@ class VectorField(Field):
 
 
 class VectorFormField(forms.CharField):
+    def has_changed(self, initial: Any, data: Any) -> bool:
+        # compare text representations since initial is not a string
+        try:
+            initial = _to_text(initial)
+            data = _to_text(self.to_python(data))
+        except (ArithmeticError, TypeError, ValueError):
+            pass
+        return bool(super().has_changed(initial, data))
+
     def to_python(self, value: Any) -> Any:
         if isinstance(value, str) and value == '':
             return None
         return super().to_python(value)
+
+
+def _to_text(value: Any) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return Vector.from_text(value).to_text()
+    if isinstance(value, Vector):
+        return value.to_text()
+    return Vector(value).to_text()
