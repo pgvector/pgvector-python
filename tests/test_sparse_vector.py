@@ -140,6 +140,54 @@ class TestSparseVector:
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
         assert vec.indices() == [0, 2, 4]
 
+    def test_init_dok_array_unsorted(self) -> None:
+        if np is None or sparse is None:
+            pytest.skip('NumPy and SciPy required')
+
+        arr = sparse.dok_array((1, 6))
+        arr[0, 4] = 3
+        arr[0, 2] = 2
+        arr[0, 0] = 1
+        vec = SparseVector(arr)
+        expected = SparseVector([1, 0, 2, 0, 3, 0])
+        assert vec == expected
+        assert vec.indices() == [0, 2, 4]
+        assert vec.values() == [1.0, 2.0, 3.0]
+        assert SparseVector.from_text(vec.to_text()) == expected
+        assert SparseVector.from_binary(vec.to_binary()) == expected
+
+    def test_init_dok_array_1d_unsorted(self) -> None:
+        if np is None or sparse is None:
+            pytest.skip('NumPy and SciPy required')
+
+        arr = sparse.dok_array((6,))
+        arr[4] = 3
+        arr[2] = 2
+        arr[0] = 1
+        vec = SparseVector(arr)
+        expected = SparseVector([1, 0, 2, 0, 3, 0])
+        assert vec == expected
+        assert vec.indices() == [0, 2, 4]
+        assert vec.values() == [1.0, 2.0, 3.0]
+        assert SparseVector.from_text(vec.to_text()) == expected
+        assert SparseVector.from_binary(vec.to_binary()) == expected
+
+    def test_init_dok_matrix_unsorted(self) -> None:
+        if np is None or sparse is None:
+            pytest.skip('NumPy and SciPy required')
+
+        mat = sparse.dok_matrix((1, 6))
+        mat[0, 4] = 3
+        mat[0, 2] = 2
+        mat[0, 0] = 1
+        vec = SparseVector(mat)
+        expected = SparseVector([1, 0, 2, 0, 3, 0])
+        assert vec == expected
+        assert vec.indices() == [0, 2, 4]
+        assert vec.values() == [1.0, 2.0, 3.0]
+        assert SparseVector.from_text(vec.to_text()) == expected
+        assert SparseVector.from_binary(vec.to_binary()) == expected
+
     def test_init_csr_array(self) -> None:
         if np is None or sparse is None:
             pytest.skip('NumPy and SciPy required')
