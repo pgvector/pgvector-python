@@ -159,6 +159,12 @@ class TestPeewee:
         assert [v.id for v in items] == [1, 3, 2]
         assert [v.distance for v in items] == [0, 1, 3]
 
+    def test_distance_expression(self) -> None:
+        create_items()
+        expression = Item.select(Item.embedding).order_by(Item.id).limit(1)
+        items = Item.select(Item.id).order_by(Item.embedding.l2_distance((expression)))
+        assert [v.id for v in items] == [1, 3, 2]
+
     def test_where(self) -> None:
         create_items()
         items = Item.select().where(Item.embedding.l2_distance([1, 1, 1]) < 1)  # type: ignore

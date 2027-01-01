@@ -1,4 +1,4 @@
-from peewee import Cast, Expression, Field
+from peewee import Cast, Expression, Field, Node
 from typing import Any
 
 
@@ -16,7 +16,8 @@ class FixedBitField(Field):
         return Cast(self.to_value(value), 'varbit')
 
     def _distance(self, op: str, vector: object, /) -> Expression:
-        return Expression(lhs=self, op=op, rhs=self.to_value(vector))
+        rhs = vector if isinstance(vector, Node) else self.to_value(vector)
+        return Expression(lhs=self, op=op, rhs=rhs)
 
     def hamming_distance(self, vector: object, /) -> Expression:
         return self._distance('<~>', vector)
