@@ -7,6 +7,7 @@ from .. import HalfVector
 
 class HALFVEC(UserDefinedType[Any]):
     cache_ok = True
+    hashable = False
     _string = String()
 
     def __init__(self, dim: int | None = None) -> None:
