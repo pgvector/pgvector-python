@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/pgvector/pgvector-python"
+Homepage = "https://github.com/shikhar-gangwar/pgvector-python"
 
 [dependency-groups]
 dev = [
