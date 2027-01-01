@@ -136,6 +136,17 @@ class TestBit:
     def test_from_binary(self) -> None:
         assert Bit.from_binary(struct.pack('>iB', 3, 5 << 5)) == Bit('101')
 
+    @pytest.mark.parametrize('bits, data', [
+        ('', b''),
+        ('101', b'\xbf'),
+        ('11111111', b'\xff'),
+        ('101010101', b'\xaa\xff'),
+    ])
+    def test_from_binary_padding(self, bits: str, data: bytes) -> None:
+        value = Bit.from_binary(struct.pack('>i', len(bits)) + data)
+        assert value == Bit(bits)
+        assert value.to_binary() == Bit(bits).to_binary()
+
     def test_from_binary_zero_length(self) -> None:
         with pytest.raises(ValueError, match='invalid length'):
             Bit.from_binary(b'')
