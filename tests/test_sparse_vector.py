@@ -132,10 +132,25 @@ class TestSparseVector:
         assert vec.indices() == [0, 2, 4]
 
     def test_init_dok_array(self) -> None:
-        if np is None or sparse is None:
-            pytest.skip('NumPy and SciPy required')
+        if sparse is None:
+            pytest.skip('SciPy required')
 
-        arr = sparse.coo_array(np.array([1, 0, 2, 0, 3, 0])).todok()
+        arr = sparse.dok_array((6,))
+        arr[2] = 2
+        arr[4] = 3
+        arr[0] = 1
+        vec = SparseVector(arr)
+        assert vec.to_list() == [1, 0, 2, 0, 3, 0]
+        assert vec.indices() == [0, 2, 4]
+
+    def test_init_dok_matrix(self) -> None:
+        if sparse is None:
+            pytest.skip('SciPy required')
+
+        arr = sparse.dok_matrix((1, 6))
+        arr[0, 2] = 2
+        arr[0, 4] = 3
+        arr[0, 0] = 1
         vec = SparseVector(arr)
         assert vec.to_list() == [1, 0, 2, 0, 3, 0]
         assert vec.indices() == [0, 2, 4]
