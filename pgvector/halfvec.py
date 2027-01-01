@@ -67,11 +67,12 @@ class HalfVector:
 
     @classmethod
     def from_binary(cls, value: bytes | bytearray | memoryview, /) -> HalfVector:
+        value = memoryview(value)
         if len(value) < 4:
             raise ValueError('invalid length')
 
         dim, unused = struct.unpack_from('>hh', value)
-        data = memoryview(value)[4:]
+        data = value[4:]
 
         if len(data) != 2 * dim:
             raise ValueError('invalid length')
