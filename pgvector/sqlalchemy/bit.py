@@ -6,7 +6,7 @@ from typing import Any
 
 class BIT(TypeDecorator[Any]):
     impl = PGBit
-    cache_ok = True
+    cache_ok = False
 
     def process_bind_param(self, value: Any, dialect: Any) -> Any:
         if dialect.__class__.__name__ == 'PGDialect_asyncpg' and isinstance(value, str):
