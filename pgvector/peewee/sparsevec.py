@@ -1,9 +1,10 @@
-from peewee import Cast, Expression, Field, Node
+from peewee import Cast, Expression, Node
 from typing import Any
+from ._base import BaseVectorField
 from .. import SparseVector
 
 
-class SparseVectorField(Field):
+class SparseVectorField(BaseVectorField):
     field_type = 'sparsevec'
 
     def __init__(self, dimensions: int | None = None, *args: Any, **kwargs: Any) -> None:

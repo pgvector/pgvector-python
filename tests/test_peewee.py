@@ -207,6 +207,19 @@ class TestPeewee:
         Item.get_or_create(embedding=Vector([4, 5, 6]))  # type: ignore
         Item.get_or_create(embedding=Item.embedding.to_value([7, 8, 9]))  # type: ignore
 
+    def test_get_or_create_list(self) -> None:
+        item, created = Item.get_or_create(embedding=[1, 2, 3])  # type: ignore[no-untyped-call]
+        assert created
+        existing, created = Item.get_or_create(embedding=[1, 2, 3])  # type: ignore[no-untyped-call]
+        assert not created
+        assert existing.id == item.id
+
+    def test_list_comparisons(self) -> None:
+        create_items()
+        for field in [Item.embedding, Item.half_embedding, Item.sparse_embedding]:
+            assert Item.select().where(field == [1, 1, 1]).get().id == 1
+            assert Item.select().where(field != [1, 1, 1]).count() == 2
+
     def test_bulk_update(self) -> None:
         create_items()
         item = Item.get_by_id(1)
